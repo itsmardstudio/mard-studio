@@ -1187,8 +1187,7 @@ function revealWorld(uiDelay){
 }
 /* first visit: she walks in from just off screen to the middle, then says "Take a walk." */
 /* after walking in she explains the rules, then the view eases out to the whole map */
-const TOUR_MS = 1600, TOUR = ["Hi, I’m Lilit.", TOUCH ? "Swipe to look around, pinch to zoom." : "Drag to look around, pinch to zoom.",
-  TOUCH ? "Tap anywhere to walk me, or open a work." : "Click anywhere to walk me, or open a work."];
+const TOUR_MS = 1800, TOUR = ["Hi, I’m Lilit.", TOUCH ? "Tap anywhere to walk me." : "Click anywhere to walk me."];
 function nextLine(){ if (!F.tour) return; F.tourI++; F.tourT = performance.now(); if (F.tourI >= TOUR.length) endTour(); }
 addEventListener("pointerdown", () => { if (F.tour && performance.now() - F.tourT > 250) nextLine(); });   // a click skips to the next line
 addEventListener("keydown", () => { if (F.tour && performance.now() - F.tourT > 250) nextLine(); });
