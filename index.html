@@ -849,17 +849,12 @@ function checkZoomTrigger(now){
    ===================================================================== */
 const fig = $("#fig"), rot = fig.querySelector(".rot"), svgT = $("#traces"), bubble = $("#bubble");
 const shade = $("#shade"), srot = shade.querySelector(".srot"), spr = fig.querySelector(".pp:not(.pp2)"), spr2 = fig.querySelector(".pp2"), hd = fig.querySelector(".hd");
-const ME = {"walk-side": {"n": 25, "fps": 22, "loop": true}, "walk-down": {"n": 31, "fps": 24, "loop": true}, "walk-up": {"n": 29, "fps": 24, "loop": true}, "wave": {"n": 29, "fps": 10, "loop": false}, "stand": {"n": 32, "fps": 8, "loop": true}, "sit": {"n": 42, "fps": 6, "loop": true}, "lie": {"n": 50, "fps": 6, "loop": true}};
+const ME = {"walk-side": {"n": 25, "fps": 22, "loop": true}, "walk-down": {"n": 31, "fps": 24, "loop": true}, "walk-up": {"n": 29, "fps": 24, "loop": true}, "wave": {"n": 20, "fps": 12, "loop": false}, "stand": {"n": 32, "fps": 8, "loop": true}, "sit": {"n": 42, "fps": 6, "loop": true}, "lie": {"n": 50, "fps": 6, "loop": true}};
 Object.keys(ME).forEach(k => { const im = new Image(); im.src = `assets/me/${k}.webp`; });   // load every pose up front
 function pose(name, t, flip){                                  // show frame of a pose; t in seconds since it started
   const a = ME[name]; let f = Math.floor(t*a.fps);
   f = a.loop ? f % a.n : Math.min(a.n - 1, f);
   const fl = flip ? -1 : 1;
-  if (F.anim && (F.anim !== name || F.flip !== fl)){              // a turn or a new pose: the old frame fades out underneath
-    spr2.style.cssText = spr.style.cssText; spr2.style.transition = "none"; spr2.style.opacity = 1;
-    void spr2.offsetWidth; spr2.style.transition = "opacity .22s ease-out"; spr2.style.opacity = 0;
-    spr.style.transition = "none"; spr.style.opacity = 0; void spr.offsetWidth; spr.style.transition = "opacity .16s ease-out"; spr.style.opacity = 1;
-  }
   if (F.anim !== name){ spr.style.backgroundImage = `url(assets/me/${name}.webp)`; spr.style.backgroundSize = `${a.n*100}% 100%`; F.anim = name; fig.dataset.anim = name; }
   if (F.frame !== f){ spr.style.backgroundPosition = `${a.n > 1 ? (f/(a.n - 1)*100).toFixed(3) : 0}% 0`; F.frame = f; }
   if (F.flip !== fl){ spr.style.transform = fl < 0 ? "scaleX(-1)" : ""; F.flip = fl; }
@@ -1148,7 +1143,7 @@ function frame(now){
         const d = ax > ay*(F.dir === "side" ? .6 : 1.4) ? "side" : my > 0 ? "down" : "up";
         const key = d === "side" ? (mx < 0 ? "L" : "R") : d;
         if (!F.dir){ F.dir = d; F.left = mx < 0; F.dkey = key; }
-        if (key !== F.dkey){ if (F.dcand !== key){ F.dcand = key; F.dcandT = now; } else if (now - F.dcandT > 140){ F.dkey = key; F.dir = d; if (d === "side") F.left = mx < 0; } }
+        if (key !== F.dkey){ if (F.dcand !== key){ F.dcand = key; F.dcandT = now; } else if (now - F.dcandT > 90){ F.dkey = key; F.dir = d; if (d === "side") F.left = mx < 0; } }
         else F.dcand = null; }
       { const a = ME[F.dir === "side" ? "walk-side" : F.dir === "down" ? "walk-down" : "walk-up"], cyc = a.n/a.fps, stride = F.dir === "side" ? 210 : 175;
         F.wt = (F.wt || 0) + dt*Math.min(2.3, Math.max(.6, spd*cyc/stride)); }
@@ -1156,14 +1151,14 @@ function frame(now){
       F.idleT0 = now; F.act = null;
     } else {
       const still = now - (F.idleT0 || now);
-      if (F.tour && F.tourI === 0) { if (F.act !== "wave"){ F.act = "wave"; F.actT = now; } }
+      if (F.tour && F.tourI === 0 && !F.waved) { if (F.act !== "wave"){ F.act = "wave"; F.actT = now; F.waved = true; } }
       else if (F.sleeping) { if (F.act !== "lie"){ F.act = "lie"; F.actT = now; } }
       else if (still > 25000 && !overlay) { if (F.act !== "sit"){ F.act = "sit"; F.actT = now; } }
       else if (F.act === "watch" || F.act === "wave"){ /* let it finish */ }
       else if (false && still > 9000 && !F.watched){ F.act = "watch"; F.actT = now; F.watched = true; }
       else if (F.act !== "stand"){ F.act = "stand"; F.actT = now; }
       const done = pose(F.act, (now - F.actT)/1000, false);
-      if (done && (F.act === "watch" || (F.act === "wave" && !(F.tour && F.tourI === 0)))){ F.act = "stand"; F.actT = now; }
+      if (done && (F.act === "watch" || F.act === "wave")){ F.act = "stand"; F.actT = now; }
       if (still < 50) F.watched = false;
     }
   }
