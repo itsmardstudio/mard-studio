@@ -849,7 +849,7 @@ function checkZoomTrigger(now){
    ===================================================================== */
 const fig = $("#fig"), rot = fig.querySelector(".rot"), svgT = $("#traces"), bubble = $("#bubble");
 const shade = $("#shade"), srot = shade.querySelector(".srot"), spr = fig.querySelector(".pp:not(.pp2)"), spr2 = fig.querySelector(".pp2"), hd = fig.querySelector(".hd");
-const MEV = "9";
+const MEV = "10";
 const ME = {"walk-side": {"n": 25, "fps": 22, "loop": true}, "walk-down": {"n": 31, "fps": 24, "loop": true}, "walk-up": {"n": 29, "fps": 24, "loop": true}, "wave": {"n": 20, "fps": 12, "loop": false}, "stand": {"n": 24, "fps": 6, "loop": true}, "sit": {"n": 42, "fps": 6, "loop": true}, "lie": {"n": 50, "fps": 6, "loop": true}, "stand-side": {"n": 24, "fps": 6, "loop": true}, "stand-back": {"n": 24, "fps": 6, "loop": true}, "look": {"n": 36, "fps": 8, "loop": true}};
 Object.keys(ME).forEach(k => { const im = new Image(); im.src = `assets/me/${k}.webp?v=${MEV}`; });   // load every pose up front
 function pose(name, t, flip){                                  // show frame of a pose; t in seconds since it started
@@ -860,6 +860,15 @@ function pose(name, t, flip){                                  // show frame of 
   if (F.frame !== f){ spr.style.backgroundPosition = `${a.n > 1 ? (f/(a.n - 1)*100).toFixed(3) : 0}% 0`; F.frame = f; }
   if (F.flip !== fl){ spr.style.transform = fl < 0 ? "scaleX(-1)" : ""; F.flip = fl; }
   return f >= a.n - 1;
+}
+function onWork(){                                             // is she standing on top of a work? then she won't sit or lie there
+  const t = performance.now(); if (t - (F.owT || 0) < 500) return F.ow; F.owT = t; F.ow = onWorkNow(); return F.ow;
+}
+function onWorkNow(){
+  const r = spr.getBoundingClientRect(), x0 = r.left + r.width*.2, x1 = r.right - r.width*.2, y0 = r.top + r.height*.55, y1 = r.bottom;
+  for (const q of document.querySelectorAll(".proj .sq")){ const b = q.getBoundingClientRect();
+    if (b.width && x1 > b.left - 6 && x0 < b.right + 6 && y1 > b.top - 6 && y0 < b.bottom + 6) return true; }
+  return false;
 }
 const SH = { x: 6, y: 9, len: 10 };
 /* pixel drawings hidden in the gaps (from the stances file) */
@@ -1153,8 +1162,8 @@ function frame(now){
     } else {
       const still = now - (F.idleT0 || now);
       if (F.tour && F.tourI === 0 && !F.waved) { if (F.act !== "wave"){ F.act = "wave"; F.actT = now; F.waved = true; F.dir = "down"; F.dkey = "down"; } }
-      else if (F.sleeping) { if (F.act !== "lie"){ F.act = "lie"; F.actT = now; } }
-      else if (still > 25000 && !overlay) { if (F.act !== "sit"){ F.act = "sit"; F.actT = now; } }
+      else if (F.sleeping && (F.act === "lie" || !onWork())) { if (F.act !== "lie"){ F.act = "lie"; F.actT = now; } }
+      else if (still > 25000 && !overlay && (F.act === "sit" || !onWork())) { if (F.act !== "sit"){ F.act = "sit"; F.actT = now; } }
       else if (F.act === "watch" || F.act === "wave"){ /* let it finish */ }
       else if (F.tour && F.act === "look"){ /* while she talks she keeps looking at you */ }
       else if (false && still > 9000 && !F.watched){ F.act = "watch"; F.actT = now; F.watched = true; }
