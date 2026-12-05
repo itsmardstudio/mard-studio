@@ -317,7 +317,10 @@ form.contact button{justify-self:start;background:var(--fg);color:var(--bg);padd
 #shade{display:none}
 #fig .hd{display:none;position:absolute;inset:0;left:10px;right:-10px;-webkit-mask:var(--m) 0 0/1200% 100% no-repeat;mask:var(--m) 0 0/1200% 100% no-repeat;-webkit-mask-position:var(--mp,9.091% 0);mask-position:var(--mp,9.091% 0)}
 #fig .pp{position:absolute;inset:0;background-repeat:no-repeat;background-size:100% 100%;transform-origin:50% 97%}
-#fig::before{content:"";position:absolute;left:50%;top:97%;width:58px;height:12px;margin:-6px 0 0 -29px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.22),transparent)}
+#fig::before{content:"";position:absolute;left:50%;top:97%;width:52px;height:11px;margin:-6px 0 0 -26px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.16),transparent);transition:width .4s,height .4s,margin .4s,opacity .4s}
+#fig[data-anim=sit]::before{width:84px;height:22px;margin:-14px 0 0 -42px;background:radial-gradient(closest-side,rgba(0,0,0,.13),transparent)}
+#fig[data-anim=lie]::before{width:150px;height:30px;margin:-20px 0 0 -75px;background:radial-gradient(closest-side,rgba(0,0,0,.12),transparent)}
+#fig .pp2{opacity:0}
 #fig .hd{--m:url(assets/walker-head.webp);background:#6b0f13;transform-origin:40% 27%}
 #shade .srot{width:100%;height:100%;transform-origin:50% 50%}
 
@@ -367,7 +370,7 @@ form.contact .note{min-height:1.2em;font-size:13px}
     <div id="blocks"></div>
     <div id="fig"><div id="shade"><div class="srot"></div></div><div id="keys"><i></i><i></i><i></i><i></i></div><div class="rot">
       <!-- the walker: Lilit, cut out of real footage (AI-cleaned from real footage: walk left/right, toward, away; wave, stand, sit, lie) -->
-      <div class="pp"></div><div class="hd" hidden></div>
+      <div class="pp pp2"></div><div class="pp"></div><div class="hd" hidden></div>
     </div></div>
   </div>
 </div></div>
@@ -845,15 +848,21 @@ function checkZoomTrigger(now){
    FIGURE: walks to the top-left of a project and stops there
    ===================================================================== */
 const fig = $("#fig"), rot = fig.querySelector(".rot"), svgT = $("#traces"), bubble = $("#bubble");
-const shade = $("#shade"), srot = shade.querySelector(".srot"), spr = fig.querySelector(".pp"), hd = fig.querySelector(".hd");
+const shade = $("#shade"), srot = shade.querySelector(".srot"), spr = fig.querySelector(".pp:not(.pp2)"), spr2 = fig.querySelector(".pp2"), hd = fig.querySelector(".hd");
 const ME = {"walk-side": {"n": 25, "fps": 22, "loop": true}, "walk-down": {"n": 31, "fps": 24, "loop": true}, "walk-up": {"n": 29, "fps": 24, "loop": true}, "wave": {"n": 29, "fps": 10, "loop": false}, "stand": {"n": 32, "fps": 8, "loop": true}, "sit": {"n": 42, "fps": 6, "loop": true}, "lie": {"n": 50, "fps": 6, "loop": true}};
 Object.keys(ME).forEach(k => { const im = new Image(); im.src = `assets/me/${k}.webp`; });   // load every pose up front
 function pose(name, t, flip){                                  // show frame of a pose; t in seconds since it started
   const a = ME[name]; let f = Math.floor(t*a.fps);
   f = a.loop ? f % a.n : Math.min(a.n - 1, f);
-  if (F.anim !== name){ spr.style.backgroundImage = `url(assets/me/${name}.webp)`; spr.style.backgroundSize = `${a.n*100}% 100%`; F.anim = name; }
+  const fl = flip ? -1 : 1;
+  if (F.anim && (F.anim !== name || F.flip !== fl)){              // a turn or a new pose: the old frame fades out underneath
+    spr2.style.cssText = spr.style.cssText; spr2.style.transition = "none"; spr2.style.opacity = 1;
+    void spr2.offsetWidth; spr2.style.transition = "opacity .22s ease-out"; spr2.style.opacity = 0;
+    spr.style.transition = "none"; spr.style.opacity = 0; void spr.offsetWidth; spr.style.transition = "opacity .16s ease-out"; spr.style.opacity = 1;
+  }
+  if (F.anim !== name){ spr.style.backgroundImage = `url(assets/me/${name}.webp)`; spr.style.backgroundSize = `${a.n*100}% 100%`; F.anim = name; fig.dataset.anim = name; }
   if (F.frame !== f){ spr.style.backgroundPosition = `${a.n > 1 ? (f/(a.n - 1)*100).toFixed(3) : 0}% 0`; F.frame = f; }
-  const fl = flip ? -1 : 1; if (F.flip !== fl){ spr.style.transform = fl < 0 ? "scaleX(-1)" : ""; F.flip = fl; }
+  if (F.flip !== fl){ spr.style.transform = fl < 0 ? "scaleX(-1)" : ""; F.flip = fl; }
   return f >= a.n - 1;
 }
 const SH = { x: 6, y: 9, len: 10 };
@@ -1137,8 +1146,12 @@ function frame(now){
     if (walking){
       if (Math.hypot(mx, my) > .05){ const ax = Math.abs(mx), ay = Math.abs(my);
         const d = ax > ay*(F.dir === "side" ? .6 : 1.4) ? "side" : my > 0 ? "down" : "up";
-        F.dir = d; if (d === "side") F.left = mx < 0; }
-      F.wt = (F.wt || 0) + dt*Math.min(2.2, Math.max(.8, spd/SPEED));
+        const key = d === "side" ? (mx < 0 ? "L" : "R") : d;
+        if (!F.dir){ F.dir = d; F.left = mx < 0; F.dkey = key; }
+        if (key !== F.dkey){ if (F.dcand !== key){ F.dcand = key; F.dcandT = now; } else if (now - F.dcandT > 140){ F.dkey = key; F.dir = d; if (d === "side") F.left = mx < 0; } }
+        else F.dcand = null; }
+      { const a = ME[F.dir === "side" ? "walk-side" : F.dir === "down" ? "walk-down" : "walk-up"], cyc = a.n/a.fps, stride = F.dir === "side" ? 210 : 175;
+        F.wt = (F.wt || 0) + dt*Math.min(2.3, Math.max(.6, spd*cyc/stride)); }
       pose(F.dir === "side" ? "walk-side" : F.dir === "down" ? "walk-down" : "walk-up", F.wt, F.dir === "side" && !F.left);
       F.idleT0 = now; F.act = null;
     } else {
