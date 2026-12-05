@@ -1190,7 +1190,7 @@ function frame(now){
   if (txt && bubble.textContent !== txt) bubble.textContent = txt;
   bubble.classList.toggle("think", !!thought);
   bubble.classList.toggle("on", !!zoomed && !!txt);
-  if (zoomed){ const hx = F.x + 20, hy = F.y - 126;            // just off the top-right of her cap
+  if (zoomed){ const hx = F.x + (F.anim === "lie" ? 54 : F.anim === "sit" ? 4 : 20), hy = F.y - (F.anim === "lie" ? 72 : F.anim === "sit" ? 84 : 126);   // just off the top-right of her cap, wherever her head is
     const sx = cam.x + hx*cam.s + 4, sy = cam.y + hy*cam.s;   // tail touches her head
     bubble.style.maxWidth = innerWidth > 760 ? "" : `${Math.max(150, innerWidth - sx - 14)}px`;
     bubble.style.transform = `translate(${sx}px,${sy}px) translateY(-100%)`; }
