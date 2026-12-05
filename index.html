@@ -1189,8 +1189,8 @@ function frame(now){
   if (txt && bubble.textContent !== txt) bubble.textContent = txt;
   bubble.classList.toggle("think", !!thought);
   bubble.classList.toggle("on", !!zoomed && !!txt);
-  if (zoomed){ const hx = F.x + 14, hy = F.y - 128;            // beside her head (she stands upright now)
-    const sx = cam.x + (hx + 22)*cam.s + 14, sy = cam.y + (hy - 18)*cam.s - 12;   // up and to the right of her head, tail pointing at her
+  if (zoomed){ const hx = F.x + 20, hy = F.y - 126;            // just off the top-right of her cap
+    const sx = cam.x + hx*cam.s + 4, sy = cam.y + hy*cam.s;   // tail touches her head
     bubble.style.maxWidth = innerWidth > 760 ? "" : `${Math.max(150, innerWidth - sx - 14)}px`;
     bubble.style.transform = `translate(${sx}px,${sy}px) translateY(-100%)`; }
   requestAnimationFrame(frame);
