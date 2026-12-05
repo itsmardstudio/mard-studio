@@ -653,11 +653,13 @@ const WB = (() => { const r = placed.filter(p => !p.away); const pad = 70;
   return { x0: Math.min(...r.map(p => p.x)) - pad, y0: Math.min(...r.map(p => p.y)) - pad, x1: Math.max(...r.map(p => p.x + p.w)) + pad, y1: Math.max(...r.map(p => p.y + tall(p))) + pad }; })();
 function ghostBlockHTML(){ return ""; }
 function clampCam(t){
-  const fit = Math.min(innerWidth/(WB.x1 - WB.x0), innerHeight/(WB.y1 - WB.y0));
+  const M = 90;                                                 // screen margin: cards are scaled up and tilted, so they reach past their boxes
+  const fit = Math.min((innerWidth - 2*M)/(WB.x1 - WB.x0), (innerHeight - 2*M)/(WB.y1 - WB.y0));
   if (t.s < fit) t.s = fit;
+  const m = M/t.s, X0 = WB.x0 - m, X1 = WB.x1 + m, Y0 = WB.y0 - m, Y1 = WB.y1 + m;
   const vw = innerWidth/t.s, vh = innerHeight/t.s, wx = -t.x/t.s, wy = -t.y/t.s;
-  const nx = (WB.x1 - WB.x0) <= vw ? (WB.x0 + WB.x1)/2 - vw/2 : Math.min(Math.max(wx, WB.x0), WB.x1 - vw);
-  const ny = (WB.y1 - WB.y0) <= vh ? (WB.y0 + WB.y1)/2 - vh/2 : Math.min(Math.max(wy, WB.y0), WB.y1 - vh);
+  const nx = (X1 - X0) <= vw ? (X0 + X1)/2 - vw/2 : Math.min(Math.max(wx, X0), X1 - vw);
+  const ny = (Y1 - Y0) <= vh ? (Y0 + Y1)/2 - vh/2 : Math.min(Math.max(wy, Y0), Y1 - vh);
   t.x = -nx*t.s; t.y = -ny*t.s;
 }
 const inWB = (x, y) => [Math.min(Math.max(x, WB.x0 + 40), WB.x1 - 40), Math.min(Math.max(y, WB.y0 + 60), WB.y1 - 40)];
@@ -692,7 +694,8 @@ function homeScale(){                                       // fit the 12 projec
 }
 function homeView(){ fitS = homeScale(); return { s: fitS, x: innerWidth/2 - CX*fitS, y: innerHeight/2 - CY*fitS }; }
 function zoomAt(f, sx, sy){
-  const ns = Math.max(Math.max(MIN_S, fitS*(innerWidth < 760 ? .55 : .45)), Math.min(MAX_S, tgt.s*f)); f = ns/tgt.s;
+  const allS = Math.min((innerWidth - 180)/(WB.x1 - WB.x0), (innerHeight - 180)/(WB.y1 - WB.y0));   // far enough to see every work
+  const ns = Math.max(Math.max(MIN_S, Math.min(allS, fitS*(innerWidth < 760 ? .55 : .45))), Math.min(MAX_S, tgt.s*f)); f = ns/tgt.s;
   tgt.x = sx - (sx - tgt.x)*f; tgt.y = sy - (sy - tgt.y)*f; tgt.s = ns; flying = null; ZA.x = sx; ZA.y = sy;
 }
 const ZA = { x: innerWidth/2, y: innerHeight/2 };            // the point a zoom is anchored to
