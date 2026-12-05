@@ -849,8 +849,8 @@ function checkZoomTrigger(now){
    ===================================================================== */
 const fig = $("#fig"), rot = fig.querySelector(".rot"), svgT = $("#traces"), bubble = $("#bubble");
 const shade = $("#shade"), srot = shade.querySelector(".srot"), spr = fig.querySelector(".pp:not(.pp2)"), spr2 = fig.querySelector(".pp2"), hd = fig.querySelector(".hd");
-const MEV = "11";
-const ME = {"walk-side": {"n": 25, "fps": 22, "loop": true}, "walk-down": {"n": 31, "fps": 24, "loop": true}, "walk-up": {"n": 29, "fps": 24, "loop": true}, "wave": {"n": 20, "fps": 12, "loop": false}, "stand": {"n": 24, "fps": 6, "loop": true}, "sit": {"n": 42, "fps": 6, "loop": true}, "lie": {"n": 50, "fps": 6, "loop": true}, "stand-side": {"n": 24, "fps": 6, "loop": true}, "stand-back": {"n": 24, "fps": 6, "loop": true}, "look": {"n": 36, "fps": 8, "loop": true}};
+const MEV = "12";
+const ME = {"walk-side": {"n": 33, "fps": 24, "loop": true}, "walk-down": {"n": 31, "fps": 24, "loop": true}, "walk-up": {"n": 29, "fps": 24, "loop": true}, "wave": {"n": 20, "fps": 12, "loop": false}, "stand": {"n": 24, "fps": 6, "loop": true}, "sit": {"n": 42, "fps": 6, "loop": true}, "lie": {"n": 50, "fps": 6, "loop": true}, "stand-side": {"n": 24, "fps": 6, "loop": true}, "stand-back": {"n": 24, "fps": 6, "loop": true}, "look": {"n": 36, "fps": 8, "loop": true}};
 Object.keys(ME).forEach(k => { const im = new Image(); im.src = `assets/me/${k}.webp?v=${MEV}`; });   // load every pose up front
 function pose(name, t, flip){                                  // show frame of a pose; t in seconds since it started
   const a = ME[name]; let f = Math.floor(t*a.fps);
