@@ -125,7 +125,7 @@ body[data-f] .proj.ghost{opacity:.18!important} .proj.ghost{pointer-events:none!
 @keyframes trailFade{0%,25%{opacity:.85}100%{opacity:0}}
 
 /* Top-view figure (smaller) */
-#fig{position:absolute;left:0;top:0;width:188px;height:164px;margin:-159px 0 0 -94px;pointer-events:none;z-index:6}
+#fig{position:absolute;left:0;top:0;width:188px;height:164px;margin:-159px 0 0 -94px;pointer-events:none;z-index:6;transform-origin:94px 159px}
 #fig .rot{width:100%;height:100%;transform-origin:50% 50%}
 #fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0}
 #fig svg.on{opacity:1}
@@ -550,7 +550,7 @@ const CV = CV0.map(list => list.map(c => ({ ...c, tile: LITE(c.tile), poster: LI
 const sizeFor = (S, r) => [Math.round(S*Math.sqrt(r)), Math.round(S/Math.sqrt(r))];
 const ring = [], extras = [];
 CV.forEach((list, i) => list.forEach((c, n) => {
-  const S = (n === 0 ? (P[i].tiles ? 340 : P[i].size*UP) : 300*(.92 + R()*.16))*.96, [w, h] = sizeFor(S, c.r);   // main works just a little bigger than their other files   // three levels: the 11 main works one size, their other files about half, the tiny scatter beyond
+  const S = (n === 0 ? (P[i].tiles ? 340 : P[i].size*UP) : 300*(.92 + R()*.16))*.8, [w, h] = sizeFor(S, c.r);   // main works just a little bigger than their other files   // three levels: the 11 main works one size, their other files about half, the tiny scatter beyond
   (n === 0 ? ring : extras).push({ i, c: n, w, h, ring: n === 0 });
 }));
 /* the start: the figure stands in an empty spot. In every OTHER copy of the map a tile fills that spot, so looping shows no hole */
@@ -851,6 +851,7 @@ function checkZoomTrigger(now){
    ===================================================================== */
 const fig = $("#fig"), rot = fig.querySelector(".rot"), svgT = $("#traces"), bubble = $("#bubble");
 const shade = $("#shade"), srot = shade.querySelector(".srot"), spr = fig.querySelector(".pp:not(.pp2)"), spr2 = fig.querySelector(".pp2"), hd = fig.querySelector(".hd");
+const FS = 1.45;                                               // how big she is on the map
 const MEV = "14";
 const ME = {"walk-side": {"n": 26, "fps": 24, "loop": true}, "walk-down": {"n": 31, "fps": 24, "loop": true}, "walk-up": {"n": 29, "fps": 24, "loop": true}, "wave": {"n": 20, "fps": 12, "loop": false}, "stand": {"n": 24, "fps": 6, "loop": true}, "sit": {"n": 42, "fps": 6, "loop": true}, "lie": {"n": 50, "fps": 6, "loop": true}, "stand-side": {"n": 24, "fps": 6, "loop": true}, "stand-back": {"n": 24, "fps": 6, "loop": true}, "look": {"n": 36, "fps": 8, "loop": true}};
 Object.keys(ME).forEach(k => { const im = new Image(); im.src = `assets/me/${k}.webp?v=${MEV}`; });   // load every pose up front
@@ -1177,7 +1178,7 @@ function frame(now){
       if (still < 50) F.watched = false;
     }
   }
-  fig.style.transform = `translate(${F.x}px,${F.y}px)`; fig.classList.toggle("walked", hasWalked || LOOK.done || F.tour || F.easing || F.entering);
+  fig.style.transform = `translate(${F.x}px,${F.y}px) scale(${FS})`; fig.classList.toggle("walked", hasWalked || LOOK.done || F.tour || F.easing || F.entering);
   if (!LOOK.done) gest.style.transform = `translate(${(cam.x + F.x*cam.s).toFixed(1)}px,${(cam.y + (F.y + 18)*cam.s + 24).toFixed(1)}px)`;
 
   // speech bubble when zoomed in
@@ -1192,7 +1193,7 @@ function frame(now){
   if (txt && bubble.textContent !== txt) bubble.textContent = txt;
   bubble.classList.toggle("think", !!thought);
   bubble.classList.toggle("on", !!zoomed && !!txt);
-  if (zoomed){ const hx = F.x + (F.anim === "lie" ? 54 : F.anim === "sit" ? 4 : 20), hy = F.y - (F.anim === "lie" ? 72 : F.anim === "sit" ? 84 : 126);   // just off the top-right of her cap, wherever her head is
+  if (zoomed){ const hx = F.x + FS*(F.anim === "lie" ? 54 : F.anim === "sit" ? 4 : 20), hy = F.y - FS*(F.anim === "lie" ? 72 : F.anim === "sit" ? 84 : 126);   // just off the top-right of her cap, wherever her head is
     const sx = cam.x + hx*cam.s - 6, sy = cam.y + hy*cam.s + 8;   // tail touches her head
     bubble.style.maxWidth = innerWidth > 760 ? "" : `${Math.max(150, innerWidth - sx - 14)}px`;
     bubble.style.transform = `translate(${sx}px,${sy}px) translateY(-100%)`; }
