@@ -572,13 +572,14 @@ const AREA = [filler, ...all].reduce((t, p) => t + (p.w + GAP)*(tall(p) + GAP), 
 let BW, BH, placed;
 const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
-  const MOB = innerWidth < 760, PX = MOB ? 250 : 300, PY = (MOB ? 250 : 270) + LABEL, BOXM = MOB ? 170 : 200, BOXE = MOB ? 130 : 150;
+  const MOB = innerWidth < 760, PX = MOB ? 290 : 350, PY = (MOB ? 290 : 315) + LABEL, BOXM = MOB ? 205 : 250, BOXE = MOB ? 160 : 190;
   const items = all.filter(p => !p.deco), clear = 2;            // only her cell and the one above it (the headline) stay open
   const asp = MOB ? .55 : Math.max(1.2, innerWidth/innerHeight)*PY/PX;
   const NN = items.length + clear; let C = 3, best = 1e9;           // the fullest rectangle close to the screen's shape
-  for (let c = 3; c <= 19; c += 2){ const r = Math.ceil(NN/c), sp = c*r - NN, sc = sp*1.2 + Math.abs(Math.log((c/r)/asp))*30; if (sc < best){ best = sc; C = c; } }
-  let Rn = Math.ceil(NN/C);
-  if (Rn > 2 && NN - (Rn - 1)*C <= C/2){ Rn--; items.length = C*Rn - clear; }   // a short last row would break the rectangle: leave those few extra files to the project pages
+  let Rn = 1;                                                    // a full rectangle: a short last row is left off (those files stay in their project pages)
+  for (let c = 3; c <= 19; c += 2){ const r0 = Math.floor(NN/c), left = NN - r0*c, drop = left <= c/2, r = drop ? r0 : r0 + 1;
+    if (r < 2) continue; const sc = (drop ? left : (c - left)*4) + Math.abs(Math.log((c/r)/asp))*30; if (sc < best){ best = sc; C = c; Rn = r; } }
+  if (C*Rn < NN) items.length = C*Rn - clear;
   BW = C*PX; BH = Rn*PY; LOOSE_PY = PY;
   const cx0 = (C - 1)/2, cy0 = Math.floor(Rn/2), cells = [];
   for (let y = 0; y < Rn; y++) for (let x = 0; x < C; x++){ if (x === cx0 && (y === cy0 || y === cy0 - 1)) continue; cells.push([x, y]); }
@@ -872,7 +873,7 @@ function checkZoomTrigger(now){
    ===================================================================== */
 const fig = $("#fig"), rot = fig.querySelector(".rot"), svgT = $("#traces"), bubble = $("#bubble");
 const shade = $("#shade"), srot = shade.querySelector(".srot"), spr = fig.querySelector(".pp:not(.pp2)"), spr2 = fig.querySelector(".pp2"), hd = fig.querySelector(".hd");
-const FS = 1.0;                                               // how big she is on the map
+const FS = .85;                                               // how big she is on the map
 const MEV = "16";
 const ME = {"walk-side": {"n": 26, "fps": 24, "loop": true}, "walk-down": {"n": 31, "fps": 24, "loop": true}, "walk-up": {"n": 29, "fps": 24, "loop": true}, "wave": {"n": 20, "fps": 12, "loop": false}, "stand": {"n": 24, "fps": 6, "loop": true}, "sit": {"n": 20, "fps": 3, "loop": true}, "lie": {"n": 24, "fps": 3, "loop": true}, "stand-side": {"n": 24, "fps": 6, "loop": true}, "stand-back": {"n": 24, "fps": 6, "loop": true}, "look": {"n": 36, "fps": 8, "loop": true}};
 const MEIMG = Object.keys(ME).map(k => { const im = new Image(); im.src = `assets/me/${k}.webp?v=${MEV}`; im.decode && im.decode().catch(() => {}); return im; });   // load and decode every pose up front, so switching direction never stalls   // load every pose up front
