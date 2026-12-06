@@ -76,7 +76,7 @@ a:hover,button:hover{color:var(--g1)}
 #tilt,#world,.block,#blocks{pointer-events:none} .proj{pointer-events:auto}
 #canvas.dragging{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-#headline{position:absolute;left:0;top:0;white-space:nowrap;font:500 98px/1 var(--font);letter-spacing:-.04em;color:#c1c1c4;pointer-events:none;opacity:0;transition:opacity 1.2s var(--quint)}
+#headline{position:absolute;left:0;top:0;white-space:nowrap;font:500 52px/1 var(--font);letter-spacing:-.04em;color:#c1c1c4;pointer-events:none;opacity:0;transition:opacity 1.2s var(--quint)}
 #headline.on{opacity:1} body.locked header,body.locked footer,body.locked #canvas{pointer-events:none!important} #headline small{display:block;margin-top:16px;font:400 19px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--g1);text-align:center} body.pre #headline,body.intro #headline{opacity:0}
 .block{position:absolute;left:0;top:0}
 .proj{position:absolute;width:var(--w);cursor:pointer}   /* works sit at slightly different heights: parallax while tilting */
@@ -570,18 +570,24 @@ const GRID = false;                                         // try: main works i
 const all = [...ringS, ...extras];              // extras: lighter files closer, the dark ones further out         // the 12 projects first, closest around the figure; the other files further out
 const AREA = [filler, ...all].reduce((t, p) => t + (p.w + GAP)*(tall(p) + GAP), 0);
 let BW, BH, placed;
-const LOOSE = true;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
+const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
-  const MOB = innerWidth < 760, PX = MOB ? 300 : 360, PY = (MOB ? 300 : 330) + LABEL, BOXM = MOB ? 190 : 220, BOXE = MOB ? 140 : 160;
-  const items = all.filter(p => !p.deco), clear = MOB ? 3 : 9;           // a 3 x 3 field of empty cells around her and the headline
-  let C = Math.max(5, Math.round(Math.sqrt((items.length + clear)*(MOB ? .8 : 1.6)))); if (C % 2 === 0) C++;
-  let Rn = Math.ceil((items.length + clear)/C); if (Rn % 2 === 0) Rn++;
-  BW = C*PX; BH = Rn*PY;
-  const cx0 = (C - 1)/2, cy0 = (Rn - 1)/2, cells = [];
-  for (let y = 0; y < Rn; y++) for (let x = 0; x < C; x++){ if (Math.abs(x - cx0) <= (MOB ? 0 : 1) && Math.abs(y - cy0) <= 1) continue; cells.push([x, y]); }
-  cells.sort((a, b) => Math.hypot((a[0] - cx0)*PX, (a[1] - cy0)*PY*1.2) - Math.hypot((b[0] - cx0)*PX, (b[1] - cy0)*PY*1.2));
-  placed = [{ ...filler, away: true, x: BW/2 - filler.w/2, y: BH/2 - tall(filler)/2 }];
-  items.forEach((it, n) => { const cell = cells[n]; if (!cell) return;
+  const MOB = innerWidth < 760, PX = MOB ? 250 : 300, PY = (MOB ? 250 : 270) + LABEL, BOXM = MOB ? 170 : 200, BOXE = MOB ? 130 : 150;
+  const items = all.filter(p => !p.deco), clear = 2;            // only her cell and the one above it (the headline) stay open
+  const asp = MOB ? .55 : Math.max(1.2, innerWidth/innerHeight)*PY/PX;
+  const NN = items.length + clear; let C = 3, best = 1e9;           // the fullest rectangle close to the screen's shape
+  for (let c = 3; c <= 19; c += 2){ const r = Math.ceil(NN/c), sp = c*r - NN, sc = sp*1.2 + Math.abs(Math.log((c/r)/asp))*30; if (sc < best){ best = sc; C = c; } }
+  let Rn = Math.ceil(NN/C);
+  if (Rn > 2 && NN - (Rn - 1)*C <= C/2){ Rn--; items.length = C*Rn - clear; }   // a short last row would break the rectangle: leave those few extra files to the project pages
+  BW = C*PX; BH = Rn*PY; LOOSE_PY = PY;
+  const cx0 = (C - 1)/2, cy0 = Math.floor(Rn/2), cells = [];
+  for (let y = 0; y < Rn; y++) for (let x = 0; x < C; x++){ if (x === cx0 && (y === cy0 || y === cy0 - 1)) continue; cells.push([x, y]); }
+  const spare = cells.length - items.length;                    // a few empty cells: take them from the ends of the last row, evenly
+  const last = cells.filter(c => c[1] === Rn - 1).sort((a, b) => Math.abs(b[0] - cx0) - Math.abs(a[0] - cx0)).slice(0, Math.max(0, spare));
+  const use = cells.filter(c => !last.includes(c));
+  use.sort((a, b) => Math.hypot((a[0] - cx0)*PX, (a[1] - cy0)*PY) - Math.hypot((b[0] - cx0)*PX, (b[1] - cy0)*PY));
+  placed = [{ ...filler, away: true, x: cx0*PX + PX/2 - filler.w/2, y: cy0*PY + PY/2 - tall(filler)/2 }];
+  items.forEach((it, n) => { const cell = use[n]; if (!cell) return;
     const box = it.ring ? BOXM : BOXE, f = Math.min(box/it.w, box/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
     placed.push({ ...it, w, h, x: Math.round(cell[0]*PX + (PX - w)/2), y: Math.round(cell[1]*PY + (PY - LABEL - h)/2) }); });
 }
@@ -659,7 +665,7 @@ const DECO = {};
 /* lit = visible; everything outside the first 12 stays a pale ghost until the figure walks near it */
 const UNLOCK = new Set();
 const LIT_R = 1.45*Math.max(-RB.x0, RB.x1, -RB.y0, RB.y1);
-const placeHeadline = () => { const h = document.getElementById("headline"); if (h) h.style.transform = `translate(${CX}px,${CY - 175}px) translate(-50%,-100%)`; };
+const placeHeadline = () => { const h = document.getElementById("headline"); if (h) h.style.transform = LOOSE ? `translate(${CX}px,${CY - LOOSE_PY*.9}px) translate(-50%,-50%)` : `translate(${CX}px,${CY - 175}px) translate(-50%,-100%)`; };
 const isLit = (bx, by, k, p) => bx === 0 && by === 0;     // each work is lit once; the repeats around it stay ghosts
 placeHeadline();
 /* every other copy of the map: a dense scatter of tiny, unclickable thumbnails of the work (decorative) */
