@@ -66,6 +66,8 @@ a:hover,button:hover{color:var(--g1)}
 #loader .ld{display:grid;gap:6px;justify-items:center;font-size:clamp(18px,1.9vw,26px);letter-spacing:-.01em;white-space:pre}
 #loader p{opacity:0;will-change:opacity,transform} #loader.go p{animation:wIn 1s var(--quint) forwards}
 #loader p.fade{transition:opacity .6s ease}
+#loader .blink{display:inline-block;width:.42em;height:.42em;margin-left:.3em;background:var(--red);vertical-align:.05em;animation:blink 1s steps(1) infinite}   /* the red square blinks while the site loads */
+@keyframes blink{0%{opacity:1}50%{opacity:0}}
 @keyframes wIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ===== Canvas ===== */
@@ -348,7 +350,7 @@ form.contact .note{min-height:1.2em;font-size:13px}
 </head>
 <body>
 
-<div id="loader" style="--c1:#e83816;--c2:#2c66ad;--c3:#e3731b;--c4:#2c4477;--c5:#bf342f"><div class="ld"><p id="ldText" aria-live="polite">mard.studio</p></div></div>
+<div id="loader" style="--c1:#e83816;--c2:#2c66ad;--c3:#e3731b;--c4:#2c4477;--c5:#bf342f"><div class="ld"><p id="ldText" aria-live="polite">mard.studio<i class="blink" aria-hidden="true"></i></p></div></div>
 <script>(function(){var l=document.getElementById("loader"),go=function(){l.classList.add("go")};try{Promise.race([document.fonts.load("20px 'Host Grotesk'"),new Promise(function(r){setTimeout(r,900)})]).then(function(){requestAnimationFrame(go)})}catch(e){go()}})();</script>
 
 <header>
