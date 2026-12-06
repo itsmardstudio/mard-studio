@@ -570,7 +570,22 @@ const GRID = false;                                         // try: main works i
 const all = [...ringS, ...extras];              // extras: lighter files closer, the dark ones further out         // the 12 projects first, closest around the figure; the other files further out
 const AREA = [filler, ...all].reduce((t, p) => t + (p.w + GAP)*(tall(p) + GAP), 0);
 let BW, BH, placed;
-for (let fill = .8; fill > .3; fill -= .03){
+const LOOSE = true;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
+if (LOOSE){
+  const MOB = innerWidth < 760, PX = MOB ? 300 : 360, PY = (MOB ? 300 : 330) + LABEL, BOXM = MOB ? 190 : 220, BOXE = MOB ? 140 : 160;
+  const items = all.filter(p => !p.deco), clear = MOB ? 3 : 9;           // a 3 x 3 field of empty cells around her and the headline
+  let C = Math.max(5, Math.round(Math.sqrt((items.length + clear)*(MOB ? .8 : 1.6)))); if (C % 2 === 0) C++;
+  let Rn = Math.ceil((items.length + clear)/C); if (Rn % 2 === 0) Rn++;
+  BW = C*PX; BH = Rn*PY;
+  const cx0 = (C - 1)/2, cy0 = (Rn - 1)/2, cells = [];
+  for (let y = 0; y < Rn; y++) for (let x = 0; x < C; x++){ if (Math.abs(x - cx0) <= (MOB ? 0 : 1) && Math.abs(y - cy0) <= 1) continue; cells.push([x, y]); }
+  cells.sort((a, b) => Math.hypot((a[0] - cx0)*PX, (a[1] - cy0)*PY*1.2) - Math.hypot((b[0] - cx0)*PX, (b[1] - cy0)*PY*1.2));
+  placed = [{ ...filler, away: true, x: BW/2 - filler.w/2, y: BH/2 - tall(filler)/2 }];
+  items.forEach((it, n) => { const cell = cells[n]; if (!cell) return;
+    const box = it.ring ? BOXM : BOXE, f = Math.min(box/it.w, box/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
+    placed.push({ ...it, w, h, x: Math.round(cell[0]*PX + (PX - w)/2), y: Math.round(cell[1]*PY + (PY - LABEL - h)/2) }); });
+}
+if (!LOOSE) for (let fill = .8; fill > .3; fill -= .03){
   BH = Math.round(Math.sqrt(AREA/fill/1.45)); BW = Math.round(BH*1.45);
   const W = BW, H = BH, OFF = [[-W,-H],[0,-H],[W,-H],[-W,0],[0,0],[W,0],[-W,H],[0,H],[W,H]];
   const wrap = (v, L) => ((v % L) + L) % L, cdist = (v, L) => { v = wrap(v, L); return v > L/2 ? v - L : v; };
@@ -632,7 +647,7 @@ placed = placed.filter(p => !p.blocker);
     const before = cost(a) + cost(b); swap(a, b); if (cost(a) + cost(b) > before) swap(a, b);
   }
 })();
-{ const f = placed[0], cx = f.x + f.w/2, cy = f.y + tall(f)/2; f.w = filler.w; f.h = filler.h; f.x = cx - f.w/2; f.y = cy - tall(f)/2; }   // the filler tile itself keeps its own size
+if (!LOOSE){ const f = placed[0], cx = f.x + f.w/2, cy = f.y + tall(f)/2; f.w = filler.w; f.h = filler.h; f.x = cx - f.w/2; f.y = cy - tall(f)/2; }   // the filler tile itself keeps its own size
 const CX = placed[0].x + placed[0].w/2, CY = placed[0].y + tall(placed[0])/2;   // where the figure starts
 const RING = placed.filter(p => p.ring || p.away);           // the first view frames these
 const RB = { x0: Math.min(...RING.map(p => p.x)) - CX, x1: Math.max(...RING.map(p => p.x + p.w)) - CX,
