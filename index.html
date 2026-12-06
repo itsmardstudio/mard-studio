@@ -572,7 +572,7 @@ const AREA = [filler, ...all].reduce((t, p) => t + (p.w + GAP)*(tall(p) + GAP), 
 let BW, BH, placed;
 const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
-  const MOB = innerWidth < 760, PX = MOB ? 320 : 400, PY = (MOB ? 320 : 360) + LABEL, BOXM = MOB ? 265 : 335, BOXE = MOB ? 215 : 270;
+  const MOB = innerWidth < 760, PX = MOB ? 350 : 470, PY = (MOB ? 350 : 420) + LABEL, BOXM = MOB ? 265 : 335, BOXE = MOB ? 215 : 270;
   const PRI = [["pati-henqy",0],["dzen-zine",0],["pati-henqy",1],["dzen-zine",1],["arevot",2],["dzen-zine",2]];   // DJ Dale and the zine right around her
   const rank = p => { const k = PRI.findIndex(([sl, c]) => p.i !== undefined && P[p.i].slug === sl && p.c === c); return k < 0 ? 99 : k; };
   const items = all.filter(p => !p.deco).map((p, n) => [p, n]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]), clear = 2;            // only her cell and the one above it (the headline) stay open
