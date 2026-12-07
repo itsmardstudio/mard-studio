@@ -608,11 +608,11 @@ const AREA = [filler, ...all].reduce((t, p) => t + (p.w + GAP)*(tall(p) + GAP), 
 let BW, BH, placed;
 const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
-  const MOB = innerWidth < 760, PX = MOB ? 400 : 540, PY = (MOB ? 600 : 760) + LABEL, BOXM = MOB ? 420 : 600, BOXE = MOB ? 330 : 440;   // big works, a tiny figure   // a collected pinboard: tighter, mixed sizes
+  const MOB = innerWidth < 760, PX = MOB ? 380 : 500, PY = (MOB ? 540 : 680) + LABEL, BOXM = MOB ? 420 : 600, BOXE = MOB ? 330 : 440;   // big works, a tiny figure   // a collected pinboard: tighter, mixed sizes
   const PRI = [["pati-henqy",0],["dzen-zine",0],["arevot",0],["tumo-calendar",0],["pati-henqy",1],["dzen-zine",1]];   // DJ Dale and the zine right around her
   const rank = p => { const k = PRI.findIndex(([sl, c]) => p.i !== undefined && P[p.i].slug === sl && p.c === c); return k < 0 ? 99 : k; };
   const items = all.filter(p => !p.deco).map((p, n) => [p, n]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]), clear = 0;            // every cell holds a work; she starts in the crossing of the gaps in the middle
-  const asp = MOB ? .55 : 1.25*PY/PX;   /* a compact map: about as wide as it is tall, no long spread to the sides */
+  const asp = MOB ? .55 : Math.min(1.7, innerWidth/innerHeight)*PY/PX;   /* the whole map has the screen's shape: zoomed out it is one rectangle */   /* a compact map: about as wide as it is tall, no long spread to the sides */
   const NN = items.length + clear; let C = 3, best = 1e9;           // the fullest rectangle close to the screen's shape
   let Rn = 1;                                                    // a full rectangle: a short last row is left off (those files stay in their project pages)
   for (let c = 4; c <= 20; c += 2){   /* an even number of columns: her start (where the gaps cross) is the exact middle */ const r0 = Math.floor(NN/c), left = NN - r0*c, drop = left <= c/2, r = drop ? r0 : r0 + 1;
@@ -638,9 +638,9 @@ if (LOOSE){
     if (di >= 0 && ci >= 0 && use[di] && use[ci] && use[di][1] > use[ci][1]) [use[di], use[ci]] = [use[ci], use[di]]; }
   items.forEach((it, n) => { const cell = use[n]; if (!cell) return;   /* a calm grid: every work centred on its cell's anchor point, sizes vary */
     const atHer = Math.abs((cell[0] + .5)*PX - SX) < PX && Math.abs((cell[1] + .5)*PY - SY) < PY;   // the four cells around where she stands: a touch smaller
-    const tall = it.h > it.w*1.1, box = (it.ring ? BOXM*(.92 + R()*.16) : BOXE*(.85 + R()*.3))*(tall ? 1.12 : 1)*(atHer ? .88 : 1),
-      f = Math.min(box/it.w, box/it.h, (PX - 130)/it.w, (PY - LABEL - 230)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
-    const ax = (cell[0] + .5)*PX, ay = (cell[1] + .5)*PY + LABEL/2;
+    const tall = it.h > it.w*1.1, box = (it.ring ? BOXM*(.92 + R()*.16) : BOXE*(.85 + R()*.3))*(tall ? 1.12 : 1)*(atHer ? .72 : 1),
+      f = Math.min(box/it.w, box/it.h, (PX - 100)/it.w, (PY - LABEL - 190)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
+    const ax = (cell[0] + .5)*PX + (atHer ? Math.sign((cell[0] + .5)*PX - SX)*35 : 0), ay = (cell[1] + .5)*PY + LABEL/2 + (atHer ? Math.sign((cell[1] + .5)*PY - SY)*30 : 0);   // and nudged back a little: an open square for her
     placed.push({ ...it, w, h, x: Math.round(ax - w/2), y: Math.round(ay - h/2) }); });
 }
 if (!LOOSE) for (let fill = .8; fill > .3; fill -= .03){
