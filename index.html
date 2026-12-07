@@ -574,7 +574,7 @@ const AREA = [filler, ...all].reduce((t, p) => t + (p.w + GAP)*(tall(p) + GAP), 
 let BW, BH, placed;
 const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
-  const MOB = innerWidth < 760, PX = MOB ? 350 : 470, PY = (MOB ? 350 : 420) + LABEL, BOXM = MOB ? 265 : 335, BOXE = MOB ? 215 : 270;
+  const MOB = innerWidth < 760, PX = MOB ? 350 : 470, PY = (MOB ? 430 : 500) + LABEL, BOXM = MOB ? 265 : 335, BOXE = MOB ? 215 : 270;
   const PRI = [["pati-henqy",0],["dzen-zine",0],["pati-henqy",1],["dzen-zine",1],["arevot",2],["dzen-zine",2]];   // DJ Dale and the zine right around her
   const rank = p => { const k = PRI.findIndex(([sl, c]) => p.i !== undefined && P[p.i].slug === sl && p.c === c); return k < 0 ? 99 : k; };
   const items = all.filter(p => !p.deco).map((p, n) => [p, n]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]), clear = 2;            // only her cell and the one above it (the headline) stay open
@@ -1064,12 +1064,19 @@ function findPath(sx, sy, ex, ey){
   const rects = rectsNear(x0, y0, x0 + cols*CELL, y0 + rows*CELL);
   const blocked = new Uint8Array(cols*rows);
   rects.forEach(r => {
-    const c0 = Math.max(0, Math.floor((r.x - M - x0)/CELL)), c1 = Math.min(cols-1, Math.floor((r.x + r.w + M - x0)/CELL));
-    const r0 = Math.max(0, Math.floor((r.y - M - y0)/CELL)), r1 = Math.min(rows-1, Math.floor((r.y + r.h + M - y0)/CELL));
+    const HW = 30*FS, BODY = 130*FS;                         // her body: half her width to the sides, her height above her feet
+    const c0 = Math.max(0, Math.floor((r.x - M - HW - x0)/CELL)), c1 = Math.min(cols-1, Math.floor((r.x + r.w + M + HW - x0)/CELL));
+    const r0 = Math.max(0, Math.floor((r.y - M - y0)/CELL)), r1 = Math.min(rows-1, Math.floor((r.y + r.h + M + BODY - y0)/CELL));
     for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) blocked[y*cols + x] = 1;
   });
   const cell = (x, y) => [Math.min(cols-1, Math.max(0, Math.floor((x-x0)/CELL))), Math.min(rows-1, Math.max(0, Math.floor((y-y0)/CELL)))];
-  const [scx, scy] = cell(sx, sy), [ecx, ecy] = cell(ex, ey);
+  let [scx, scy] = cell(sx, sy), [ecx, ecy] = cell(ex, ey);
+  if (blocked[ecy*cols+ecx]){                                   // a spot behind a work: walk to the nearest place where she fits instead
+    let best = null, bd = 1e9;
+    for (let y = Math.max(0, ecy - 40); y <= Math.min(rows - 1, ecy + 40); y++) for (let x = Math.max(0, ecx - 40); x <= Math.min(cols - 1, ecx + 40); x++)
+      if (!blocked[y*cols + x]){ const d = (x - ecx)**2 + (y - ecy)**2; if (d < bd){ bd = d; best = [x, y]; } }
+    if (best){ [ecx, ecy] = best; ex = x0 + (ecx + .5)*CELL; ey = y0 + (ecy + .5)*CELL; }
+  }
   blocked[scy*cols+scx] = 0; blocked[ecy*cols+ecx] = 0;
   // A*
   const N = cols*rows, g = new Float32Array(N).fill(Infinity), came = new Int32Array(N).fill(-1);
