@@ -435,7 +435,7 @@ const P = [
          ...ARTISTS.flatMap(([id,n]) => [MF("arevot",id+"-card","p","i",n), MF("arevot",id,"p","v",n+" (motion)")]),
          MF("arevot","night-crowd","ph","i","On the night"), MF("arevot","night-sunset","ph","i","Sunset at Jellyfish"), MF("arevot","night-djs","ph","i","Behind the decks"), MF("arevot","night-dj","ph","i","Behind the decks")],
   layout:[["hero"],["cover-fb"],["arax"], ...ARTISTS.map(([id]) => [id+"-card", id]), ["night-crowd"], ["night-sunset","night-djs"], ["night-dj"]],
-  canvas:["hero","arax", ...ARTISTS.map(([id]) => id+"-card")],
+  canvas:["scruscru-card","jino-dollini-card"],
   rowNotes:{ dale: ["Artist cards", "Hand-drawn illustration is everywhere right now, but most of it stays flat on a screen. For AREVOT it became the whole mood: a slow, warm sunset you could almost feel, drawn by hand. Every artist got a card in that same world, and every card moved — so for weeks the feed filled with small sunny invitations to come and watch the sun go down together."],
     "night-crowd": ["The night", "And people came. Jellyfish was full from sunset until close, with the AREVOT sign glowing over the decks — the poster, the cards and the space finally in one place."] },
   credits:"Event photos: @raf__adams, @sahakm",
@@ -598,7 +598,7 @@ let BW, BH, placed;
 const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
   const MOB = innerWidth < 760, PX = MOB ? 470 : 640, PY = (MOB ? 600 : 760) + LABEL, BOXM = MOB ? 420 : 600, BOXE = MOB ? 330 : 440;   // big works, a tiny figure   // a collected pinboard: tighter, mixed sizes
-  const PRI = [["pati-henqy",0],["dzen-zine",0],["pati-henqy",1],["dzen-zine",1],["arevot",2],["dzen-zine",2]];   // DJ Dale and the zine right around her
+  const PRI = [["pati-henqy",0],["dzen-zine",0],["pati-henqy",1],["dzen-zine",1],["arevot",0],["dzen-zine",2],["arevot",1]];   // DJ Dale and the zine right around her
   const rank = p => { const k = PRI.findIndex(([sl, c]) => p.i !== undefined && P[p.i].slug === sl && p.c === c); return k < 0 ? 99 : k; };
   const items = all.filter(p => !p.deco).map((p, n) => [p, n]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]), clear = 0;            // every cell holds a work; she starts in the crossing of the gaps in the middle
   const asp = MOB ? .55 : Math.max(1.2, innerWidth/innerHeight)*PY/PX;
