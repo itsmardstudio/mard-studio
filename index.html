@@ -425,7 +425,7 @@ const P = [
          MF("pati-henqy","ruben","p","v","Ruben Karapetyan"), MF("pati-henqy","dale","p","v","Dale"), MF("pati-henqy","supacooks","p","v","Supacooks"),
          MF("pati-henqy","process","l","i","Countdown"), { ...MF("pati-henqy","ticket","s","i","Ticket"), w: "58%" }],
   layout:[["hero"],["night"],["goshacobs","ruben"],["dale","supacooks"],["process"],["ticket"]],
-  canvas:["dale","hero","night","process","ticket"], dark: true,
+  canvas:["dale","hero","night","process"], dark: true,
   rowNotes:{ goshacobs: ["DJ cards", "Hayfilm Studio is known for its stone intro, so the whole night was built from that same concrete. Every DJ card breaks out of the stone like the poster does, and every one moves: on a busy feed a moving card stops the scroll and gives a feel of the night before anyone arrives. One texture, one motion language, five artists, all recognisable as one event."] },
   role:"Full event identity", built:["Event identity","Poster","DJ cards","Tickets","Wristbands","Badges","VIP packaging","3D loop (Blender)"],
   media:[{video:"assets/pati-henqy/dale.mp4", poster:"assets/pati-henqy/dale-poster.jpg"}, ...gal("pati-henqy",5)], link:"https://www.instagram.com/p/DW64iiliCCq/",
@@ -622,6 +622,8 @@ if (LOOSE){
     for (let pass = 0; pass < 10; pass++) for (let n = 0; n < N; n++){ if (!early(n)) continue;
       for (let m = N - 1; m > n; m--){ if (rank(items[m]) < 99 || items[m].i === items[n].i) continue;
         [use[n], use[m]] = [use[m], use[n]]; if (!clash(n, use[n]) && !clash(m, use[m])) break; [use[n], use[m]] = [use[m], use[n]]; } } }
+  { const di = items.findIndex(p => rank(p) === 1), ci = items.findIndex(p => rank(p) === 3);   /* the Dzen cover sits above her, not beside Dale */
+    if (di >= 0 && ci >= 0 && use[di] && use[ci] && use[di][1] > use[ci][1]) [use[di], use[ci]] = [use[ci], use[di]]; }
   items.forEach((it, n) => { const cell = use[n]; if (!cell) return;
     const tall = it.h > it.w*1.1, box = (it.ring ? BOXM*(.92 + R()*.16) : BOXE*(.85 + R()*.3))*(tall ? 1.12 : 1), f = Math.min(box/it.w, box/it.h, (PX - 100)/it.w, (PY - LABEL - 142)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
     const jx = Math.max(0, PX - w - 100)*(R() - .5);   // a lane at least 100px wide between columns
@@ -636,8 +638,8 @@ if (LOOSE){
     const CW2 = MOB ? 150 : 260, CUP = MOB ? 260 : 330, CDN = MOB ? 150 : 210;   // an open patch around where she appears
     if (P2.some(p => p.x < SX + CW2 && p.x + p.w > SX - CW2)){
       const up = P2.filter(p => p.y + p.h/2 < SY).reverse(), dn = P2.filter(p => p.y + p.h/2 >= SY);
-      let lim = SY - CUP; up.forEach(p => { if (p.y + p.h > lim) p.y = lim - p.h; lim = p.y - LABEL - 230; });
-      lim = SY + CDN; dn.forEach(p => { if (p.y - LABEL < lim) p.y = lim + LABEL; lim = p.y + p.h + 230; });
+      let lim = SY - CUP; up.forEach(p => { if (p.y + p.h > lim) p.y = lim - p.h - Math.round(R()*220); lim = p.y - LABEL - 230; });
+      lim = SY + CDN; dn.forEach(p => { if (p.y - LABEL < lim) p.y = lim + LABEL + Math.round(R()*220); lim = p.y + p.h + 230; });   /* each column its own depth: no two works line up */
     }
     P2.forEach(p => placed.push(p)); });
 }
