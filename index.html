@@ -102,7 +102,7 @@ a:hover,button:hover{color:var(--g1)}
 /* filters: only the chosen kind of work stays bright */
 .proj{transition:opacity .5s var(--quint)}
 body[data-f] .proj{opacity:.1;pointer-events:none}
-body[data-f="Branding"] .proj[data-c~="Branding"],body[data-f="Illustration"] .proj[data-c~="Illustration"],body[data-f="Creative-Direction"] .proj[data-c~="Creative-Direction"],body[data-f="Event-Design"] .proj[data-c~="Event-Design"]{opacity:1;pointer-events:auto}
+body[data-f="Branding"] .proj[data-c~="Branding"],body[data-f="Illustration"] .proj[data-c~="Illustration"],body[data-f="Creative-Direction"] .proj[data-c~="Creative-Direction"],body[data-f="Event-Design"] .proj[data-c~="Event-Design"],body[data-f="Photo-Video"] .proj[data-c~="Photo-Video"]{opacity:1;pointer-events:auto}
 body[data-f] .proj.ghost{opacity:.18!important} .proj.ghost{pointer-events:none!important}
 .chips{display:inline-flex;gap:10px} .chips button{color:var(--g1)} .chips button.on{color:var(--fg)}
 /* hover: the cursor becomes a small red circle with an arrow */
@@ -362,7 +362,7 @@ form.contact .note{min-height:1.2em;font-size:13px}
   <div class="reveal hide-m"></div>
   <div class="reveal hide-m"></div>
   <div class="reveal r"><button data-open="about">About</button>&nbsp;&nbsp;&nbsp;&nbsp;<button data-open="contact">Contact</button></div>
-  <div class="reveal hrow"><button class="fbtn" type="button" aria-expanded="false">All <i>▾</i></button><span class="chips"><button data-f="" class="on">All</button><button data-f="Branding">Branding</button><button data-f="Illustration">Illustration</button><button data-f="Creative-Direction">Creative Direction</button><button data-f="Event-Design">Event Design</button></span>
+  <div class="reveal hrow"><button class="fbtn" type="button" aria-expanded="false">All <i>▾</i></button><span class="chips"><button data-f="" class="on">All</button><button data-f="Branding">Branding</button><button data-f="Illustration">Illustration</button><button data-f="Creative-Direction">Creative Direction</button><button data-f="Event-Design">Event Design</button><button data-f="Photo-Video">Photo &amp; Video</button></span>
     <span class="rt"><span style="display:none"><button id="zOut">−</button><span id="zoom">100%</span><button id="zIn">+</button></span><button id="zFit">Fit</button><span class="seg"><button data-map class="on">Map</button><button data-list>List</button></span></span></div>
 </header>
 
@@ -482,17 +482,18 @@ const P = [
   role:"Visual identity system & brand guidelines", built:["Identity system","Visual element","Colour palette","Typography","Concert posters","Signage","Stationery","Merch","Badges","App icon","Brand guidelines"],
   media:[], link:"https://www.instagram.com/philharmonia_armenia",
   desc:"A full rebrand for the Armenian State Philharmonia, one of the country’s oldest cultural institutions, founded in 1930. The system grows from the building’s historic façade columns and runs through posters, signage, merch, stationery and guidelines."},
- {slug:"the-noosh", name:"The Noosh — Creative direction", short:"The Noosh", client:"The Noosh", year:"2024–26", cats:["Creative Direction"], size:280, dark: true,
-  tiles:[MF("the-noosh","session","l","i","Live session titles"), MF("the-noosh","ph-up","q1","i","First photoshoot"), MF("the-noosh","ph-laugh","q2","i","First photoshoot"), MF("the-noosh","ph-guitar","q3","i","First photoshoot"), MF("the-noosh","ph-tall","q4","i","First photoshoot"), MF("the-noosh","ph-stripes","q4","i","First photoshoot"), MF("the-noosh","ph-floor","q5","i","First photoshoot"), MF("the-noosh","ph-row","q6","i","First photoshoot"), MF("the-noosh","ph-top","q3","i","First photoshoot"), MF("the-noosh","ph-drum","q7","i","First photoshoot"), MF("the-noosh","ph-dark","q8","i","First photoshoot"), MF("the-noosh","reel-3","q9","i","Reel shoot, on film"), MF("the-noosh","reel-1","q10","i","Reel shoot, on film"), MF("the-noosh","reel-4","q10","i","Reel shoot, on film"), MF("the-noosh","reel-2","q10","i","Reel shoot, on film"),
-         MF("the-noosh","poster","s","i","Live session poster"), MF("the-noosh","film-1","fp","i","Rehearsal, on film"), MF("the-noosh","film-2","fp","i","Rehearsal, on film")],
-  layout:[["session"],["ph-up"],["ph-laugh","ph-guitar"],["ph-tall","ph-stripes"],["ph-floor"],["ph-row"],["ph-top","ph-drum"],["ph-dark"],["poster"],["reel-3"],["reel-1","reel-4","reel-2"],["film-1","film-2"]],
-  canvas:["session","ph-up","ph-stripes","poster","reel-1","ph-laugh","reel-3","film-1"],
+ {slug:"the-noosh", name:"The Noosh — Creative direction", short:"The Noosh", client:"The Noosh", year:"2024–26", cats:["Creative Direction","Photo & Video"], size:280, dark: true,
+  tiles:[MF("the-noosh","session","l","i","Live session, YouTube cover"), MF("the-noosh","ph-up","q1","i","First photoshoot"), MF("the-noosh","ph-laugh","q2","i","First photoshoot"), MF("the-noosh","ph-guitar","q3","i","First photoshoot"), MF("the-noosh","ph-tall","q4","i","First photoshoot"), MF("the-noosh","ph-stripes","q4","i","First photoshoot"), MF("the-noosh","ph-floor","q5","i","First photoshoot"), MF("the-noosh","ph-row","q6","i","First photoshoot"), MF("the-noosh","ph-top","q3","i","First photoshoot"), MF("the-noosh","ph-drum","q7","i","First photoshoot"), MF("the-noosh","ph-dark","q8","i","First photoshoot"), MF("the-noosh","reel-3","q9","i","Reel shoot, on film"), MF("the-noosh","reel-1","q10","i","Reel shoot, on film"), MF("the-noosh","reel-4","q10","i","Reel shoot, on film"), MF("the-noosh","reel-2","q10","i","Reel shoot, on film"),
+         MF("the-noosh","poster","s","i","Live session, album cover"), MF("the-noosh","live-1","q3","i","Live session, on film"), MF("the-noosh","live-2","q10","i","Live session, on film"), MF("the-noosh","live-4","q10","i","Live session, on film"), MF("the-noosh","live-3","q3","i","Live session, on film"), MF("the-noosh","live-5","q10","i","Live session, on film"), MF("the-noosh","live-6","q3","i","Live session, on film"), MF("the-noosh","live-7","q3","i","Live session, on film"), MF("the-noosh","film-1","fp","i","Rehearsal, on film"), MF("the-noosh","film-2","fp","i","Rehearsal, on film")],
+  layout:[["ph-up"],["ph-laugh","ph-guitar"],["ph-tall","ph-stripes"],["ph-floor"],["ph-row"],["ph-top","ph-drum"],["ph-dark"],["session"],["poster"],["live-1"],["live-2","live-4","live-5"],["live-3"],["live-6","live-7"],["reel-3"],["reel-1","reel-4","reel-2"],["film-1","film-2"]],
+  canvas:["session","ph-up","ph-stripes","poster","live-1","reel-1","ph-laugh","live-4","reel-3","film-1"],
   rowNotes:{ "ph-up": ["First photoshoot", "I directed their first ever photoshoot: a lived-in Yerevan room, a carpet, a sofa and the instruments, warm and a little nostalgic, like the music."],
+    session: ["Live session", "For their live session I found the location, a stone hall, and shaped the overall direction: the light, the mood and how the band stands. I designed the YouTube and album covers, and took film photos on the day."],
     "reel-3": ["Their Instagram reel", "I shot and graded their reel for Instagram, and photographed the session on film alongside it."],
     "film-1": ["On film", "Between the big moments I shot the band on film during rehearsals: candid, unposed, the people behind the sound."] },
-  role:"Creative director", built:["First photoshoot (direction)","Live session titles & poster","Instagram reel (shot and graded)","Film photography"],
+  role:"Creative director", built:["First photoshoot (direction)","Live session: location, direction, YouTube & album covers","Live session film photos","Instagram reel (shot and graded)","Film photography"],
   media:[], credits:"Photoshoot: Karine Karakhanyan Photography", link:"https://www.instagram.com/itsthenoosh.band/",
-  desc:"I am the creative director of The Noosh, a new band in Armenia. The task was to give them a feel that is warm and Armenian, but also unmistakably their own. Beyond the logo, I directed how they look: their first photoshoot, the live session titles and poster, their Instagram reel, which I shot and graded, and film photos from their sessions."},
+  desc:"I am the creative director of The Noosh, a new band in Armenia. The task was to give them a feel that is warm and Armenian, but also unmistakably their own. Beyond the logo, I directed how they look: their first photoshoot, their live session (I found the location, directed the look and designed the YouTube and album covers), their Instagram reel, which I shot and graded, and film photos from their sessions."},
  {slug:"noosh-logo", name:"The Noosh — Logo", short:"The Noosh Logo", client:"The Noosh", year:"2024", cats:["Branding","Illustration"], size:250,
   tiles:[MF("noosh-logo","mark","nm","i","The mark"), MF("noosh-logo","sketch-2","l","i","Brush sketches"), MF("noosh-logo","sketch-1","l","i","Brush sketches"), MF("noosh-logo","sketch-3","l","i","The one"),
          MF("noosh-logo","covers","nl","i","On the covers"), MF("noosh-logo","lettering","nlt","i","Title lettering"), MF("noosh-logo","title","l","i","Title in use")],
@@ -728,7 +729,7 @@ const blockHTML = (bx, by) => (bx || by) ? ghostBlockHTML(bx, by) : placed.map((
       <h2><span>Open</span><span class="mono g">No. ${pad2(n)}</span></h2>
       <div class="sq"><div><b>Your project here.</b><span class="g">This square is empty.<br>Let’s make the next one.</span><br><br>Contact →</div></div></div>`;
   const pr = P[p.i], f = CV[p.i][p.c];
-  return `<div class="proj${f.kind === "v" ? " vid" : ""}${gh}" data-i="${p.i}" data-fm="${f.fm}" data-k="${k}" data-c="${pr.cats.map(c => c.replace(/ /g, "-")).join(" ")}" style="${pos}">
+  return `<div class="proj${f.kind === "v" ? " vid" : ""}${gh}" data-i="${p.i}" data-fm="${f.fm}" data-k="${k}" data-c="${pr.cats.map(c => c.replace(/ & | /g, "-")).join(" ")}" style="${pos}">
       <h2><span>${(pr.short || pr.name) + (f.label ? " · " + f.label : "")}</span><span class="mono g">${pr.year}</span></h2>
       <div class="cap"><span>${pr.client} · ${pr.cats.join(", ")}</span><span>No. ${pad2(n)}</span></div>
       <div class="sq">${f.kind === "v" ? `<video data-src="${f.tile}" poster="${f.poster}" muted loop playsinline preload="none"></video>` : `<img draggable="false" src="${f.tile}" alt="${pr.name}">`}</div></div>`;
