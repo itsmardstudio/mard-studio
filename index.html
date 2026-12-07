@@ -1129,7 +1129,7 @@ function findPath(sx, sy, ex, ey){
   const rects = rectsNear(x0, y0, x0 + cols*CELL, y0 + rows*CELL);
   const blocked = new Uint8Array(cols*rows);
   rects.forEach(r => {
-    const HW = 30*FS, BODY = 130*FS;                         // her body: half her width to the sides, her height above her feet
+    const HW = 38*FS, BODY = 140*FS;                         // her body: half her width to the sides, her height above her feet
     const c0 = Math.max(0, Math.floor((r.x - M - HW - x0)/CELL)), c1 = Math.min(cols-1, Math.floor((r.x + r.w + M + HW - x0)/CELL));
     const r0 = Math.max(0, Math.floor((r.y - M - y0)/CELL)), r1 = Math.min(rows-1, Math.floor((r.y + r.h + M + BODY - y0)/CELL));
     for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) blocked[y*cols + x] = 1;
