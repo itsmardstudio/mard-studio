@@ -615,7 +615,7 @@ if (LOOSE){
   const asp = MOB ? .55 : Math.max(1.2, innerWidth/innerHeight)*PY/PX;
   const NN = items.length + clear; let C = 3, best = 1e9;           // the fullest rectangle close to the screen's shape
   let Rn = 1;                                                    // a full rectangle: a short last row is left off (those files stay in their project pages)
-  for (let c = 3; c <= 19; c++){ const r0 = Math.floor(NN/c), left = NN - r0*c, drop = left <= c/2, r = drop ? r0 : r0 + 1;
+  for (let c = 4; c <= 20; c += 2){   /* an even number of columns: her start (where the gaps cross) is the exact middle */ const r0 = Math.floor(NN/c), left = NN - r0*c, drop = left <= c/2, r = drop ? r0 : r0 + 1;
     if (r < 2) continue; const sc = (drop ? left : (c - left)*4) + Math.abs(Math.log((c/r)/asp))*30 + (c % 2 ? 2 : 0); if (sc < best){ best = sc; C = c; Rn = r; } }
   if (C*Rn < NN) items.length = C*Rn - clear;
   BW = C*PX; BH = Rn*PY; LOOSE_PY = PY;
@@ -778,7 +778,7 @@ function homeScale(){                                       // fit the 12 projec
   const s = Math.min((innerWidth/2 - 30)/hw, (innerHeight/2 - (mob ? 60 : 110))/hh)*(GRID ? (mob ? 1.5 : 1.02) : (mob ? 1.3 : 1.75));    // closer in: the nearest works around the figure
   return mob ? Math.max(s, innerWidth*.3/290) : s;
 }
-function homeView(){ fitS = homeScale(); return { s: fitS, x: innerWidth/2 - CX*fitS, y: innerHeight/2 - CY*fitS }; }
+function homeView(){ fitS = homeScale(); const v = { s: fitS, x: innerWidth/2 - CX*fitS, y: innerHeight/2 - CY*fitS }; clampCam(v); fitS = v.s; return v; }   /* already inside the map's limits: the zoom-out lands exactly, no swoop after */
 function zoomAt(f, sx, sy){
   const allS = Math.max((innerWidth - 80)/(WB.x1 - WB.x0), (innerHeight - 80)/(WB.y1 - WB.y0));   /* zoomed all the way out, the works still fill the whole screen: no empty frame around them */
   const floor = innerWidth < 760 && TOUCH ? Math.max(.24, fitS*.55, allS) : allS;   // phones stop zooming out earlier: a whole map of big images at once makes Safari reload the page
