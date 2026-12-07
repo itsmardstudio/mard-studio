@@ -608,7 +608,7 @@ const AREA = [filler, ...all].reduce((t, p) => t + (p.w + GAP)*(tall(p) + GAP), 
 let BW, BH, placed;
 const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
-  const MOB = innerWidth < 760, PX = MOB ? 400 : 540, PY = (MOB ? 600 : 760) + LABEL, BOXM = MOB ? 420 : 600, BOXE = MOB ? 330 : 440;   // big works, a tiny figure   // a collected pinboard: tighter, mixed sizes
+  const MOB = innerWidth < 760, PX = MOB ? 400 : 540, PY = (MOB ? 540 : 660) + LABEL, BOXM = MOB ? 420 : 600, BOXE = MOB ? 330 : 440;   // big works, a tiny figure   // a collected pinboard: tighter, mixed sizes
   const PRI = [["pati-henqy",0],["dzen-zine",0],["arevot",0],["tumo-calendar",0],["pati-henqy",1],["dzen-zine",1]];   // DJ Dale and the zine right around her
   const rank = p => { const k = PRI.findIndex(([sl, c]) => p.i !== undefined && P[p.i].slug === sl && p.c === c); return k < 0 ? 99 : k; };
   const items = all.filter(p => !p.deco).map((p, n) => [p, n]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]), clear = 0;            // every cell holds a work; she starts in the crossing of the gaps in the middle
@@ -637,21 +637,21 @@ if (LOOSE){
   { const di = items.findIndex(p => rank(p) === 1), ci = items.findIndex(p => rank(p) === 3);   /* the Dzen cover sits above her, not beside Dale */
     if (di >= 0 && ci >= 0 && use[di] && use[ci] && use[di][1] > use[ci][1]) [use[di], use[ci]] = [use[ci], use[di]]; }
   items.forEach((it, n) => { const cell = use[n]; if (!cell) return;
-    const tall = it.h > it.w*1.1, box = (it.ring ? BOXM*(.92 + R()*.16) : BOXE*(.85 + R()*.3))*(tall ? 1.12 : 1), f = Math.min(box/it.w, box/it.h, (PX - 100)/it.w, (PY - LABEL - 142)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
+    const tall = it.h > it.w*1.1, box = (it.ring ? BOXM*(.92 + R()*.16) : BOXE*(.85 + R()*.3))*(tall ? 1.12 : 1), f = Math.min(box/it.w, box/it.h, (PX - 100)/it.w, (PY - LABEL - 60)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
     const jx = Math.max(0, PX - w - 100)*(R() - .5);   // a lane at least 100px wide between columns
     (cols[cell[0]] = cols[cell[0]] || []).push({ it, w, h, jx, r: cell[1] }); });
   Object.keys(cols).forEach(cx => { const L = cols[cx].sort((a, b) => a.r - b.r);
     const used = L.reduce((t, o) => t + o.h + LABEL, 0), free = BH - used, minG = 230;   /* always room for her to walk between two works */
-    const wts = Array.from({length: L.length + 1}, (_, k) => (.05 + R()*R()*2.4)*(k === 0 || k === L.length ? .3 : 1)), /* very uneven gaps, but small ones at the top and bottom edge */ wsum = wts.reduce((a, b) => a + b, 0);
+    const wts = Array.from({length: L.length + 1}, (_, k) => (.35 + R()*.9)*(k === 0 || k === L.length ? .3 : 1)), /* very uneven gaps, but small ones at the top and bottom edge */ wsum = wts.reduce((a, b) => a + b, 0);
     const spare = Math.max(0, free - minG*(L.length - 1) - 120);
     let y = 60 + spare*wts[0]/wsum + (R() - .5)*PY*.2;   /* columns start near the top edge, each at its own height */
     const P2 = L.map((o, k) => { const p = { ...o.it, w: o.w, h: o.h, x: Math.round(cx*PX + (PX - o.w)/2 + o.jx), y: Math.round(y) };
       y += o.h + LABEL + minG + spare*wts[k + 1]/wsum; return p; });
-    const CW2 = MOB ? 150 : 260, CUP = MOB ? 260 : 330, CDN = MOB ? 150 : 210;   // an open patch around where she appears
+    const CW2 = MOB ? 130 : 200, CUP = MOB ? 230 : 270, CDN = MOB ? 130 : 160;   // an open patch around where she appears
     if (P2.some(p => p.x < SX + CW2 && p.x + p.w > SX - CW2)){
       const up = P2.filter(p => p.y + p.h/2 < SY).reverse(), dn = P2.filter(p => p.y + p.h/2 >= SY);
-      let lim = SY - CUP; up.forEach(p => { if (p.y + p.h > lim) p.y = lim - p.h - Math.round(R()*120); lim = p.y - LABEL - 230; });
-      lim = SY + CDN; dn.forEach(p => { if (p.y - LABEL < lim) p.y = lim + LABEL + Math.round(R()*120); lim = p.y + p.h + 230; });   /* each column its own depth: no two works line up */
+      let lim = SY - CUP; up.forEach(p => { if (p.y + p.h > lim) p.y = lim - p.h - Math.round(R()*30); lim = p.y - LABEL - 230; });
+      lim = SY + CDN; dn.forEach(p => { if (p.y - LABEL < lim) p.y = lim + LABEL + Math.round(R()*30); lim = p.y + p.h + 230; });   /* each column its own depth: no two works line up */
     }
     P2.forEach(p => placed.push(p)); });
 }
