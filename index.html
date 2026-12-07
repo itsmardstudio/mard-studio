@@ -608,7 +608,7 @@ const AREA = [filler, ...all].reduce((t, p) => t + (p.w + GAP)*(tall(p) + GAP), 
 let BW, BH, placed;
 const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
-  const MOB = innerWidth < 760, PX = MOB ? 400 : 540, PY = (MOB ? 540 : 660) + LABEL, BOXM = MOB ? 420 : 600, BOXE = MOB ? 330 : 440;   // big works, a tiny figure   // a collected pinboard: tighter, mixed sizes
+  const MOB = innerWidth < 760, PX = MOB ? 400 : 540, PY = (MOB ? 600 : 760) + LABEL, BOXM = MOB ? 420 : 600, BOXE = MOB ? 330 : 440;   // big works, a tiny figure   // a collected pinboard: tighter, mixed sizes
   const PRI = [["pati-henqy",0],["dzen-zine",0],["arevot",0],["tumo-calendar",0],["pati-henqy",1],["dzen-zine",1]];   // DJ Dale and the zine right around her
   const rank = p => { const k = PRI.findIndex(([sl, c]) => p.i !== undefined && P[p.i].slug === sl && p.c === c); return k < 0 ? 99 : k; };
   const items = all.filter(p => !p.deco).map((p, n) => [p, n]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]), clear = 0;            // every cell holds a work; she starts in the crossing of the gaps in the middle
@@ -636,24 +636,12 @@ if (LOOSE){
         [use[n], use[m]] = [use[m], use[n]]; if (!clash(n, use[n]) && !clash(m, use[m])) break; [use[n], use[m]] = [use[m], use[n]]; } } }
   { const di = items.findIndex(p => rank(p) === 1), ci = items.findIndex(p => rank(p) === 3);   /* the Dzen cover sits above her, not beside Dale */
     if (di >= 0 && ci >= 0 && use[di] && use[ci] && use[di][1] > use[ci][1]) [use[di], use[ci]] = [use[ci], use[di]]; }
-  items.forEach((it, n) => { const cell = use[n]; if (!cell) return;
-    const tall = it.h > it.w*1.1, box = (it.ring ? BOXM*(.92 + R()*.16) : BOXE*(.85 + R()*.3))*(tall ? 1.12 : 1), f = Math.min(box/it.w, box/it.h, (PX - 130)/it.w, (PY - LABEL - 60)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
-    const jx = Math.min(40, Math.max(0, PX - w - 130)/2)*(R()*2 - 1);   // a lane at least 130px wide between columns
-    (cols[cell[0]] = cols[cell[0]] || []).push({ it, w, h, jx, r: cell[1] }); });
-  Object.keys(cols).forEach(cx => { const L = cols[cx].sort((a, b) => a.r - b.r);
-    const used = L.reduce((t, o) => t + o.h + LABEL, 0), free = BH - used, minG = 230;   /* always room for her to walk between two works */
-    const g = Math.max(minG, Math.min(minG + 50, (free - 120)/Math.max(1, L.length - 1)));   /* the same gap between every two works */
-    const colH = used + g*(L.length - 1);
-    let y = (BH - colH)/2 + (R() - .5)*Math.min(160, PY*.25);   /* columns centred, each a little higher or lower: staggered, not a strict grid */
-    const P2 = L.map((o, k) => { const p = { ...o.it, w: o.w, h: o.h, x: Math.round(cx*PX + (PX - o.w)/2 + o.jx), y: Math.round(y) };
-      y += o.h + LABEL + g; return p; });
-    const CW2 = MOB ? 130 : 200, CUP = MOB ? 230 : 270, CDN = MOB ? 130 : 160;   // an open patch around where she appears
-    if (P2.some(p => p.x < SX + CW2 && p.x + p.w > SX - CW2)){
-      const up = P2.filter(p => p.y + p.h/2 < SY).reverse(), dn = P2.filter(p => p.y + p.h/2 >= SY);
-      let lim = SY - CUP; up.forEach(p => { if (p.y + p.h > lim) p.y = lim - p.h; lim = p.y - LABEL - g; });
-      lim = SY + CDN; dn.forEach(p => { if (p.y - LABEL < lim) p.y = lim + LABEL; lim = p.y + p.h + g; });   /* each column its own depth: no two works line up */
-    }
-    P2.forEach(p => placed.push(p)); });
+  items.forEach((it, n) => { const cell = use[n]; if (!cell) return;   /* a calm grid: every work centred on its cell's anchor point, sizes vary */
+    const atHer = Math.abs((cell[0] + .5)*PX - SX) < PX && Math.abs((cell[1] + .5)*PY - SY) < PY;   // the four cells around where she stands: a touch smaller
+    const tall = it.h > it.w*1.1, box = (it.ring ? BOXM*(.92 + R()*.16) : BOXE*(.85 + R()*.3))*(tall ? 1.12 : 1)*(atHer ? .88 : 1),
+      f = Math.min(box/it.w, box/it.h, (PX - 130)/it.w, (PY - LABEL - 230)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
+    const ax = (cell[0] + .5)*PX, ay = (cell[1] + .5)*PY + LABEL/2;
+    placed.push({ ...it, w, h, x: Math.round(ax - w/2), y: Math.round(ay - h/2) }); });
 }
 if (!LOOSE) for (let fill = .8; fill > .3; fill -= .03){
   BH = Math.round(Math.sqrt(AREA/fill/1.45)); BW = Math.round(BH*1.45);
@@ -976,7 +964,7 @@ DECO.flower = `<svg viewBox="${FIG.flower.vb.join(" ")}">${pathsOf(FIG.flower)}<
 DECO.pattern = `<svg viewBox="${FIG.pattern.vb.join(" ")}">${pathsOf(FIG.pattern)}</svg>`;
 const F = { x:0, y:0, a:-Math.PI/2, dist:0, queue:[], targetKey:null, atKey:null, strokes:null, pts:null };
 const visited = new Set();
-const SPEED = 600, NS = "http://www.w3.org/2000/svg", rnd = (a,b) => a + Math.random()*(b-a);
+const SPEED = 480, NS = "http://www.w3.org/2000/svg", rnd = (a,b) => a + Math.random()*(b-a);
 const keyOf = el => { const b = el.closest(".block"); return `${b.dataset.bx},${b.dataset.by},${el.dataset.k}`; };
 function worldRectOf(el){
   const b = el.closest(".block"), bx = +b.dataset.bx, by = +b.dataset.by, p = placed[+el.dataset.k];
