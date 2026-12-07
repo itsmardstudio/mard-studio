@@ -93,7 +93,6 @@ a:hover,button:hover{color:var(--g1)}
 .mono{font-family:var(--mono);font-size:13px;letter-spacing:.02em;text-transform:uppercase}
 .proj h2 .mono{align-self:flex-end;padding-bottom:2px}
 /* pinboard: no titles or captions on the map, only a small grey tag under each main work */
-.proj h2,.proj .cap{display:none!important}
 .proj .tag{position:absolute;left:0;top:100%;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0;font-size:14px;line-height:1.2;color:var(--g1);white-space:nowrap}
 /* small archive labels under each work (client · type, number) */
 .proj .cap{position:absolute;left:0;right:0;top:100%;margin-top:9px;display:flex;justify-content:space-between;gap:10px;font:400 11.5px/1.2 var(--mono);letter-spacing:.02em;text-transform:uppercase;color:var(--g1);white-space:nowrap;
@@ -587,7 +586,7 @@ const AREA = [filler, ...all].reduce((t, p) => t + (p.w + GAP)*(tall(p) + GAP), 
 let BW, BH, placed;
 const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
-  const MOB = innerWidth < 760, PX = MOB ? 280 : 360, PY = (MOB ? 370 : 400) + LABEL, BOXM = MOB ? 235 : 300, BOXE = MOB ? 190 : 250;   // a collected pinboard: tighter, mixed sizes
+  const MOB = innerWidth < 760, PX = MOB ? 280 : 360, PY = (MOB ? 410 : 450) + LABEL, BOXM = MOB ? 235 : 300, BOXE = MOB ? 190 : 250;   // a collected pinboard: tighter, mixed sizes
   const PRI = [["pati-henqy",0],["dzen-zine",0],["pati-henqy",1],["dzen-zine",1],["arevot",2],["dzen-zine",2]];   // DJ Dale and the zine right around her
   const rank = p => { const k = PRI.findIndex(([sl, c]) => p.i !== undefined && P[p.i].slug === sl && p.c === c); return k < 0 ? 99 : k; };
   const items = all.filter(p => !p.deco).map((p, n) => [p, n]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]), clear = 0;            // every cell holds a work; she starts in the crossing of the gaps in the middle
@@ -606,11 +605,12 @@ if (LOOSE){
   const use = cells.filter(c => !last.includes(c));
   use.sort((a, b) => Math.hypot((a[0] - cx0)*PX, (a[1] - cy0)*PY) - Math.hypot((b[0] - cx0)*PX, (b[1] - cy0)*PY));
   placed = [{ ...filler, away: true, x: SX - filler.w/2, y: SY - tall(filler)/2 }];
+  const RS = Array.from({length: Rn}, (_, y) => y === cy0 ? 0 : (R() - .5)*PX*.8);   // each row slides sideways by its own amount: no straight columns
   items.forEach((it, n) => { const cell = use[n]; if (!cell) return;
-    const box = it.ring ? BOXM*(.9 + R()*.22) : BOXE*(.55 + R()*.45), f = Math.min(box/it.w, box/it.h, (PX - 72)/it.w, (PY - LABEL - 142)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
+    const tall = it.h > it.w*1.1, box = (it.ring ? BOXM*(.9 + R()*.22) : BOXE*(.55 + R()*.45))*(tall ? 1.3 : 1), f = Math.min(box/it.w, box/it.h, (PX - 72)/it.w, (PY - LABEL - 142)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
     const sx = Math.max(0, PX - w - 70), sy = Math.max(0, PY - LABEL - h - 145);   // nudge off-centre, but always leave a lane she fits through
     const jx = sx*(R() - .5), jy = sy*(R() - .5);
-    placed.push({ ...it, w, h, x: Math.round(cell[0]*PX + (PX - w)/2 + jx), y: Math.round(cell[1]*PY + (PY - LABEL - h)/2 + jy) }); });
+    placed.push({ ...it, w, h, x: Math.round(cell[0]*PX + (PX - w)/2 + jx + RS[cell[1]]), y: Math.round(cell[1]*PY + (PY - LABEL - h)/2 + jy) }); });
 }
 if (!LOOSE) for (let fill = .8; fill > .3; fill -= .03){
   BH = Math.round(Math.sqrt(AREA/fill/1.45)); BW = Math.round(BH*1.45);
@@ -717,7 +717,7 @@ const blockHTML = (bx, by) => (bx || by) ? ghostBlockHTML(bx, by) : placed.map((
   const pr = P[p.i], f = CV[p.i][p.c];
   return `<div class="proj${f.kind === "v" ? " vid" : ""}${gh}" data-i="${p.i}" data-fm="${f.fm}" data-k="${k}" data-c="${pr.cats.map(c => c.replace(/ /g, "-")).join(" ")}" style="${pos}">
       <h2><span>${(pr.short || pr.name) + (f.label ? " · " + f.label : "")}</span><span class="mono g">${pr.year}</span></h2>
-      <div class="cap"><span>${pr.client} · ${pr.cats.join(", ")}</span><span>No. ${pad2(n)}</span></div>${p.ring ? `<div class="tag">${pr.short || pr.name}</div>` : ""}
+      <div class="cap"><span>${pr.client} · ${pr.cats.join(", ")}</span><span>No. ${pad2(n)}</span></div>
       <div class="sq">${f.kind === "v" ? `<video data-src="${f.tile}" poster="${f.poster}" muted loop playsinline preload="none"></video>` : `<img draggable="false" src="${f.tile}" alt="${pr.name}">`}</div></div>`;
 }).join("");
 
