@@ -407,7 +407,7 @@ const $ = s => document.querySelector(s);
 const GLOW = {"assets/mesrop-sarkisian/cover.jpg":"#5a4848","assets/gaiff/cover.jpg":"#e83816","assets/artbox-hub/cover.jpg":"#da5f24","assets/east-west-residency/cover.jpg":"#74738b","assets/dzen-zine/cover.jpg":"#d68c28","assets/christmas-blanket/cover.jpg":"#c2a13c","assets/pati-henqy/cover.jpg":"#484f5a","assets/the-noosh/cover.jpg":"#e3731b","assets/state-philharmonic/cover.jpg":"#2c4477","assets/bari-bakht/cover.jpg":"#bf342f","assets/arevot/cover.jpg":"#2c66ad","assets/pati-henqy/m/goshacobs-p.jpg":"#74312e","assets/pati-henqy/m/dale-p.jpg":"#6f3433","assets/pati-henqy/m/ruben-p.jpg":"#75302e","assets/pati-henqy/m/supacooks-p.jpg":"#73322f","assets/pati-henqy/m/hero-p.jpg":"#5b474b","assets/arevot/m/leon-p.jpg":"#803289","assets/arevot/m/dave-pad-p.jpg":"#931c0f","assets/arevot/m/henna-onna-p.jpg":"#a2755a","assets/arevot/m/nouq-p.jpg":"#560daa","assets/arevot/m/scruscru-p.jpg":"#950d85","assets/arevot/m/dale-p.jpg":"#713269","assets/arevot/m/jino-dollini-p.jpg":"#92103e","assets/arevot/m/hero-p.jpg":"#cf712f","assets/pati-henqy/m/process-t.jpg":"#65433d","assets/pati-henqy/m/ticket-t.jpg":"#842c1e","assets/pati-henqy/m/night-t.jpg":"#584b4b","assets/arevot/m/jino-dollini-card-t.jpg":"#bd7941","assets/arevot/m/arax-t.jpg":"#005fbd","assets/arevot/m/leon-card-t.jpg":"#b37b4b","assets/arevot/m/henna-onna-card-t.jpg":"#c48f3a","assets/arevot/m/nouq-card-t.jpg":"#a1875d","assets/arevot/m/scruscru-card-t.jpg":"#aa6539","assets/arevot/m/dale-card-t.jpg":"#aa6854","assets/arevot/m/badge-t.jpg":"#ff4e00","assets/arevot/m/dave-pad-card-t.jpg":"#9f6541"};   // one colour taken from each work (for the hover glow)
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;   // visitors who asked for less motion get simple fades
 /* One file = one tile. r: p = portrait 4:5, l = landscape 16:9, s = square. kind: v = video, i = image */
-const RATIO = { p:[4,5], l:[16,9], s:[1,1], fb:[2048,1072], ph:[3,2], nl:[1758,1005], nm:[1600,1000], q1:[1728,1273], q2:[1805,1240], q3:[1947,1293], q4:[1293,1946], q5:[1680,1058], q6:[1947,937], q7:[1799,1293], q8:[1088,719], nlt:[6384,3508], ns:[1756,1014], fp:[857,1280], f43:[4,3], q916:[9,16], ab:[1600,1008], c854:[854,1000], c1000:[1000,854], c34:[3,4], dz:[1846,1080], zs:[1330,1037], sk:[572,596], md:[1638,688] };
+const RATIO = { p:[4,5], l:[16,9], s:[1,1], fb:[2048,1072], ph:[3,2], nl:[1758,1005], nm:[1600,1000], q1:[1728,1273], q2:[1805,1240], q3:[1947,1293], q4:[1293,1946], q5:[1680,1058], q6:[1947,937], q7:[1799,1293], q8:[1088,719], q9:[2576,1726], q10:[1726,2576], nlt:[6384,3508], ns:[1756,1014], fp:[857,1280], f43:[4,3], q916:[9,16], ab:[1600,1008], c854:[854,1000], c1000:[1000,854], c34:[3,4], dz:[1846,1080], zs:[1330,1037], sk:[572,596], md:[1638,688] };
 const MF = (slug, id, r, kind, label) => { const b = `assets/${slug}/m/${id}`;
   return { id, r, kind, label, tile: b + (kind === "v" ? "-t.mp4" : "-t.jpg"), poster: b + (kind === "v" ? "-p.jpg" : "-t.jpg"), full: b + (kind === "v" ? ".mp4" : ".jpg") }; };
 const ARTISTS = [["dale","Dale"],["dave-pad","Dave Pad"],["henna-onna","Henna Onna"],["jino-dollini","Jino Dollini"],["leon","León"],["nouq","Nouq"],["scruscru","Scruscru"]];
@@ -483,15 +483,16 @@ const P = [
   media:[], link:"https://www.instagram.com/philharmonia_armenia",
   desc:"A full rebrand for the Armenian State Philharmonia, one of the country’s oldest cultural institutions, founded in 1930. The system grows from the building’s historic façade columns and runs through posters, signage, merch, stationery and guidelines."},
  {slug:"the-noosh", name:"The Noosh — Creative direction", short:"The Noosh", client:"The Noosh", year:"2024–26", cats:["Creative Direction"], size:280, dark: true,
-  tiles:[MF("the-noosh","session","l","i","Live session titles"), MF("the-noosh","ph-up","q1","i","First photoshoot"), MF("the-noosh","ph-laugh","q2","i","First photoshoot"), MF("the-noosh","ph-guitar","q3","i","First photoshoot"), MF("the-noosh","ph-tall","q4","i","First photoshoot"), MF("the-noosh","ph-stripes","q4","i","First photoshoot"), MF("the-noosh","ph-floor","q5","i","First photoshoot"), MF("the-noosh","ph-row","q6","i","First photoshoot"), MF("the-noosh","ph-top","q3","i","First photoshoot"), MF("the-noosh","ph-drum","q7","i","First photoshoot"), MF("the-noosh","ph-dark","q8","i","First photoshoot"),
+  tiles:[MF("the-noosh","session","l","i","Live session titles"), MF("the-noosh","ph-up","q1","i","First photoshoot"), MF("the-noosh","ph-laugh","q2","i","First photoshoot"), MF("the-noosh","ph-guitar","q3","i","First photoshoot"), MF("the-noosh","ph-tall","q4","i","First photoshoot"), MF("the-noosh","ph-stripes","q4","i","First photoshoot"), MF("the-noosh","ph-floor","q5","i","First photoshoot"), MF("the-noosh","ph-row","q6","i","First photoshoot"), MF("the-noosh","ph-top","q3","i","First photoshoot"), MF("the-noosh","ph-drum","q7","i","First photoshoot"), MF("the-noosh","ph-dark","q8","i","First photoshoot"), MF("the-noosh","reel-3","q9","i","Reel shoot, on film"), MF("the-noosh","reel-1","q10","i","Reel shoot, on film"), MF("the-noosh","reel-4","q10","i","Reel shoot, on film"), MF("the-noosh","reel-2","q10","i","Reel shoot, on film"),
          MF("the-noosh","poster","s","i","Live session poster"), MF("the-noosh","film-1","fp","i","Rehearsal, on film"), MF("the-noosh","film-2","fp","i","Rehearsal, on film")],
-  layout:[["session"],["ph-up"],["ph-laugh","ph-guitar"],["ph-tall","ph-stripes"],["ph-floor"],["ph-row"],["ph-top","ph-drum"],["ph-dark"],["poster"],["film-1","film-2"]],
-  canvas:["session","ph-up","ph-stripes","poster","ph-laugh","film-1"],
+  layout:[["session"],["ph-up"],["ph-laugh","ph-guitar"],["ph-tall","ph-stripes"],["ph-floor"],["ph-row"],["ph-top","ph-drum"],["ph-dark"],["poster"],["reel-3"],["reel-1","reel-4","reel-2"],["film-1","film-2"]],
+  canvas:["session","ph-up","ph-stripes","poster","reel-1","ph-laugh","reel-3","film-1"],
   rowNotes:{ "ph-up": ["First photoshoot", "I directed their first ever photoshoot: a lived-in Yerevan room, a carpet, a sofa and the instruments, warm and a little nostalgic, like the music."],
+    "reel-3": ["Their Instagram reel", "I shot and graded their reel for Instagram, and photographed the session on film alongside it."],
     "film-1": ["On film", "Between the big moments I shot the band on film during rehearsals: candid, unposed, the people behind the sound."] },
-  role:"Creative director", built:["First photoshoot (direction)","Live session titles & poster","Film photography"],
+  role:"Creative director", built:["First photoshoot (direction)","Live session titles & poster","Instagram reel (shot and graded)","Film photography"],
   media:[], credits:"Photoshoot: Karine Karakhanyan Photography", link:"https://www.instagram.com/itsthenoosh.band/",
-  desc:"I am the creative director of The Noosh, a new band in Armenia. The task was to give them a feel that is warm and Armenian, but also unmistakably their own. Beyond the logo, I directed how they look: their first photoshoot, the live session titles and poster, and film photos from rehearsals."},
+  desc:"I am the creative director of The Noosh, a new band in Armenia. The task was to give them a feel that is warm and Armenian, but also unmistakably their own. Beyond the logo, I directed how they look: their first photoshoot, the live session titles and poster, their Instagram reel, which I shot and graded, and film photos from their sessions."},
  {slug:"noosh-logo", name:"The Noosh — Logo", short:"The Noosh Logo", client:"The Noosh", year:"2024", cats:["Branding","Illustration"], size:250,
   tiles:[MF("noosh-logo","mark","nm","i","The mark"), MF("noosh-logo","sketch-2","l","i","Brush sketches"), MF("noosh-logo","sketch-1","l","i","Brush sketches"), MF("noosh-logo","sketch-3","l","i","The one"),
          MF("noosh-logo","covers","nl","i","On the covers"), MF("noosh-logo","lettering","nlt","i","Title lettering"), MF("noosh-logo","title","l","i","Title in use")],
@@ -750,7 +751,8 @@ function homeScale(){                                       // fit the 12 projec
 function homeView(){ fitS = homeScale(); return { s: fitS, x: innerWidth/2 - CX*fitS, y: innerHeight/2 - CY*fitS }; }
 function zoomAt(f, sx, sy){
   const allS = Math.min((innerWidth - 180)/(WB.x1 - WB.x0), (innerHeight - 180)/(WB.y1 - WB.y0));   // far enough to see every work
-  const ns = Math.max(Math.max(MIN_S, Math.min(allS, fitS*(innerWidth < 760 ? .55 : .45))), Math.min(MAX_S, tgt.s*f)); f = ns/tgt.s;
+  const floor = innerWidth < 760 ? Math.max(.24, fitS*.55) : Math.min(allS, fitS*.45);   // phones stop zooming out earlier: a whole map of big images at once makes Safari reload the page
+  const ns = Math.max(Math.max(MIN_S, floor), Math.min(MAX_S, tgt.s*f)); f = ns/tgt.s;
   tgt.x = sx - (sx - tgt.x)*f; tgt.y = sy - (sy - tgt.y)*f; tgt.s = ns; flying = null; ZA.x = sx; ZA.y = sy;
 }
 const ZA = { x: innerWidth/2, y: innerHeight/2 };            // the point a zoom is anchored to
@@ -1088,6 +1090,7 @@ function rectsNear(x0, y0, x1, y1){
   return out;
 }
 function findPath(sx, sy, ex, ey){
+  const CELL = Math.max(14, Math.min(22, Math.round(Math.hypot(ex - sx, ey - sy)/110)));   // coarser steps for long walks
   const pad = 260, x0 = Math.min(sx,ex) - pad, y0 = Math.min(sy,ey) - pad;
   const cols = Math.ceil((Math.max(sx,ex) + pad - x0)/CELL), rows = Math.ceil((Math.max(sy,ey) + pad - y0)/CELL);
   const rects = rectsNear(x0, y0, x0 + cols*CELL, y0 + rows*CELL);
@@ -1106,6 +1109,12 @@ function findPath(sx, sy, ex, ey){
       if (!blocked[y*cols + x]){ const d = (x - ecx)**2 + (y - ecy)**2; if (d < bd){ bd = d; best = [x, y]; } }
     if (best){ [ecx, ecy] = best; ex = x0 + (ecx + .5)*CELL; ey = y0 + (ecy + .5)*CELL; }
   }
+  if (blocked[scy*cols+scx]){                                   // she stands in a tight spot: start from the nearest open cell
+    let best = null, bd = 1e9;
+    for (let y = Math.max(0, scy - 20); y <= Math.min(rows - 1, scy + 20); y++) for (let x = Math.max(0, scx - 20); x <= Math.min(cols - 1, scx + 20); x++)
+      if (!blocked[y*cols + x]){ const d = (x - scx)**2 + (y - scy)**2; if (d < bd){ bd = d; best = [x, y]; } }
+    if (best) [scx, scy] = best;
+  }
   blocked[scy*cols+scx] = 0; blocked[ecy*cols+ecx] = 0;
   // A*
   const N = cols*rows, g = new Float32Array(N).fill(Infinity), came = new Int32Array(N).fill(-1);
@@ -1113,12 +1122,13 @@ function findPath(sx, sy, ex, ey){
   const heap = [], push = (f, i) => { heap.push([f,i]); let k = heap.length-1; while (k){ const p = (k-1)>>1; if (heap[p][0] <= heap[k][0]) break; [heap[p],heap[k]] = [heap[k],heap[p]]; k = p; } };
   const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length){ heap[0] = last; let k = 0; for(;;){ const l = 2*k+1, r = l+1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m],heap[k]] = [heap[k],heap[m]]; k = m; } } return top; };
   push(0, scy*cols+scx);
-  g[scy*cols+scx] = 0; const goal = ecy*cols+ecx, hfn = i => 1.4*Math.hypot(i%cols - ecx, Math.floor(i/cols) - ecy);
+  g[scy*cols+scx] = 0; const goal = ecy*cols+ecx, hfn = i => 1.8*Math.hypot(i%cols - ecx, Math.floor(i/cols) - ecy);
   const dirs = [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
-  let found = false, guard = 0;
-  while (heap.length && guard++ < 3000000){
+  let found = false, guard = 0, near = scy*cols+scx, nearH = 1e9;
+  while (heap.length && guard++ < 45000){
     const [, cur] = pop();
     if (cur === goal){ found = true; break; }
+    { const hh = hfn(cur); if (hh < nearH){ nearH = hh; near = cur; } }
     const cx = cur % cols, cy = Math.floor(cur/cols);
     for (const [dx, dy, cost] of dirs){
       const nx = cx+dx, ny = cy+dy; if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
@@ -1127,8 +1137,10 @@ function findPath(sx, sy, ex, ey){
       const ng = g[cur] + cost; if (ng < g[ni]){ g[ni] = ng; came[ni] = cur; push(ng + hfn(ni), ni); }
     }
   }
-  if (!found) return [];                                  // never cut across the works
-  let path = []; for (let i = goal; i !== -1; i = came[i]) path.push([x0 + (i%cols + .5)*CELL, y0 + (Math.floor(i/cols) + .5)*CELL]);
+  const end = found ? goal : near;                        // can't get all the way: walk as close as she can, never across a work
+  if (end === scy*cols+scx) return [];
+  if (!found){ ex = x0 + (end % cols + .5)*CELL; ey = y0 + (Math.floor(end/cols) + .5)*CELL; }
+  let path = []; for (let i = end; i !== -1; i = came[i]) path.push([x0 + (i%cols + .5)*CELL, y0 + (Math.floor(i/cols) + .5)*CELL]);
   path.reverse(); path[0] = [sx, sy]; path[path.length-1] = [ex, ey];
   // straighten: keep only the turns that are needed
   const clear = (a, b) => { const d = Math.hypot(b[0]-a[0], b[1]-a[1]), n = Math.ceil(d/5);
