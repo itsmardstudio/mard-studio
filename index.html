@@ -586,7 +586,7 @@ const AREA = [filler, ...all].reduce((t, p) => t + (p.w + GAP)*(tall(p) + GAP), 
 let BW, BH, placed;
 const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
-  const MOB = innerWidth < 760, PX = MOB ? 280 : 360, PY = (MOB ? 410 : 450) + LABEL, BOXM = MOB ? 235 : 300, BOXE = MOB ? 190 : 250;   // a collected pinboard: tighter, mixed sizes
+  const MOB = innerWidth < 760, PX = MOB ? 300 : 380, PY = (MOB ? 440 : 450) + LABEL, BOXM = MOB ? 235 : 300, BOXE = MOB ? 190 : 250;   // a collected pinboard: tighter, mixed sizes
   const PRI = [["pati-henqy",0],["dzen-zine",0],["pati-henqy",1],["dzen-zine",1],["arevot",2],["dzen-zine",2]];   // DJ Dale and the zine right around her
   const rank = p => { const k = PRI.findIndex(([sl, c]) => p.i !== undefined && P[p.i].slug === sl && p.c === c); return k < 0 ? 99 : k; };
   const items = all.filter(p => !p.deco).map((p, n) => [p, n]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]), clear = 0;            // every cell holds a work; she starts in the crossing of the gaps in the middle
@@ -605,12 +605,17 @@ if (LOOSE){
   const use = cells.filter(c => !last.includes(c));
   use.sort((a, b) => Math.hypot((a[0] - cx0)*PX, (a[1] - cy0)*PY) - Math.hypot((b[0] - cx0)*PX, (b[1] - cy0)*PY));
   placed = [{ ...filler, away: true, x: SX - filler.w/2, y: SY - tall(filler)/2 }];
-  const RS = Array.from({length: Rn}, (_, y) => y === cy0 ? 0 : (R() - .5)*PX*.8);   // each row slides sideways by its own amount: no straight columns
+  const cols = {};                                               // loose columns: each column stacks its works with its own random gaps, so no row ever lines up
   items.forEach((it, n) => { const cell = use[n]; if (!cell) return;
-    const tall = it.h > it.w*1.1, box = (it.ring ? BOXM*(.9 + R()*.22) : BOXE*(.55 + R()*.45))*(tall ? 1.3 : 1), f = Math.min(box/it.w, box/it.h, (PX - 72)/it.w, (PY - LABEL - 142)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
-    const sx = Math.max(0, PX - w - 70), sy = Math.max(0, PY - LABEL - h - 145);   // nudge off-centre, but always leave a lane she fits through
-    const jx = sx*(R() - .5), jy = sy*(R() - .5);
-    placed.push({ ...it, w, h, x: Math.round(cell[0]*PX + (PX - w)/2 + jx + RS[cell[1]]), y: Math.round(cell[1]*PY + (PY - LABEL - h)/2 + jy) }); });
+    const tall = it.h > it.w*1.1, box = (it.ring ? BOXM*(.9 + R()*.22) : BOXE*(.5 + R()*.5))*(tall ? 1.3 : 1), f = Math.min(box/it.w, box/it.h, (PX - 100)/it.w, (PY - LABEL - 142)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
+    const jx = Math.max(0, PX - w - 100)*(R() - .5);   // a lane at least 100px wide between columns
+    (cols[cell[0]] = cols[cell[0]] || []).push({ it, w, h, jx, r: cell[1] }); });
+  Object.keys(cols).forEach(cx => { const L = cols[cx].sort((a, b) => a.r - b.r);
+    const used = L.reduce((t, o) => t + o.h + LABEL, 0), free = BH - used, minG = Math.min(160, free/(L.length + 1));
+    const wts = Array.from({length: L.length + 1}, () => .3 + R()), wsum = wts.reduce((a, b) => a + b, 0);
+    let y = minG + (free - minG*(L.length + 1))*wts[0]/wsum;
+    L.forEach((o, k) => { placed.push({ ...o.it, w: o.w, h: o.h, x: Math.round(cx*PX + (PX - o.w)/2 + o.jx), y: Math.round(y) });
+      y += o.h + LABEL + minG + (free - minG*(L.length + 1))*wts[k + 1]/wsum; }); });
 }
 if (!LOOSE) for (let fill = .8; fill > .3; fill -= .03){
   BH = Math.round(Math.sqrt(AREA/fill/1.45)); BW = Math.round(BH*1.45);
