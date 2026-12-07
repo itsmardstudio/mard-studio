@@ -751,7 +751,7 @@ function homeScale(){                                       // fit the 12 projec
 function homeView(){ fitS = homeScale(); return { s: fitS, x: innerWidth/2 - CX*fitS, y: innerHeight/2 - CY*fitS }; }
 function zoomAt(f, sx, sy){
   const allS = Math.min((innerWidth - 180)/(WB.x1 - WB.x0), (innerHeight - 180)/(WB.y1 - WB.y0));   // far enough to see every work
-  const floor = innerWidth < 760 ? Math.max(.24, fitS*.55) : Math.min(allS, fitS*.45);   // phones stop zooming out earlier: a whole map of big images at once makes Safari reload the page
+  const floor = innerWidth < 760 && TOUCH ? Math.max(.24, fitS*.55) : Math.min(allS, fitS*.45);   // phones stop zooming out earlier: a whole map of big images at once makes Safari reload the page
   const ns = Math.max(Math.max(MIN_S, floor), Math.min(MAX_S, tgt.s*f)); f = ns/tgt.s;
   tgt.x = sx - (sx - tgt.x)*f; tgt.y = sy - (sy - tgt.y)*f; tgt.s = ns; flying = null; ZA.x = sx; ZA.y = sy;
 }
