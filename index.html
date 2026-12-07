@@ -613,16 +613,17 @@ if (LOOSE){
     const jx = Math.max(0, PX - w - 100)*(R() - .5);   // a lane at least 100px wide between columns
     (cols[cell[0]] = cols[cell[0]] || []).push({ it, w, h, jx, r: cell[1] }); });
   Object.keys(cols).forEach(cx => { const L = cols[cx].sort((a, b) => a.r - b.r);
-    const used = L.reduce((t, o) => t + o.h + LABEL, 0), free = BH - used, minG = Math.min(160, free/(L.length + 1));
+    const used = L.reduce((t, o) => t + o.h + LABEL, 0), free = BH - used, minG = 230;   /* always room for her to walk between two works */
     const wts = Array.from({length: L.length + 1}, () => .05 + R()*R()*2.4), /* very uneven gaps */ wsum = wts.reduce((a, b) => a + b, 0);
-    let y = minG + (free - minG*(L.length + 1))*wts[0]/wsum + (R() - .5)*PY*.55;   // whole column slides up or down too
+    const spare = Math.max(0, free - minG*(L.length + 1));
+    let y = minG + spare*wts[0]/wsum + (R() - .5)*PY*.55;   // whole column slides up or down too
     const P2 = L.map((o, k) => { const p = { ...o.it, w: o.w, h: o.h, x: Math.round(cx*PX + (PX - o.w)/2 + o.jx), y: Math.round(y) };
-      y += o.h + LABEL + minG + (free - minG*(L.length + 1))*wts[k + 1]/wsum; return p; });
+      y += o.h + LABEL + minG + spare*wts[k + 1]/wsum; return p; });
     const CW2 = MOB ? 150 : 260, CUP = MOB ? 260 : 330, CDN = MOB ? 150 : 210;   // an open patch around where she appears
     if (P2.some(p => p.x < SX + CW2 && p.x + p.w > SX - CW2)){
       const up = P2.filter(p => p.y + p.h/2 < SY).reverse(), dn = P2.filter(p => p.y + p.h/2 >= SY);
-      let lim = SY - CUP; up.forEach(p => { if (p.y + p.h > lim) p.y = lim - p.h; lim = p.y - LABEL - 90; });
-      lim = SY + CDN; dn.forEach(p => { if (p.y - LABEL < lim) p.y = lim + LABEL; lim = p.y + p.h + 90; });
+      let lim = SY - CUP; up.forEach(p => { if (p.y + p.h > lim) p.y = lim - p.h; lim = p.y - LABEL - 230; });
+      lim = SY + CDN; dn.forEach(p => { if (p.y - LABEL < lim) p.y = lim + LABEL; lim = p.y + p.h + 230; });
     }
     P2.forEach(p => placed.push(p)); });
 }
