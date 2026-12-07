@@ -614,8 +614,15 @@ if (LOOSE){
     const used = L.reduce((t, o) => t + o.h + LABEL, 0), free = BH - used, minG = Math.min(160, free/(L.length + 1));
     const wts = Array.from({length: L.length + 1}, () => .05 + R()*R()*2.4), /* very uneven gaps */ wsum = wts.reduce((a, b) => a + b, 0);
     let y = minG + (free - minG*(L.length + 1))*wts[0]/wsum + (R() - .5)*PY*.55;   // whole column slides up or down too
-    L.forEach((o, k) => { placed.push({ ...o.it, w: o.w, h: o.h, x: Math.round(cx*PX + (PX - o.w)/2 + o.jx), y: Math.round(y) });
-      y += o.h + LABEL + minG + (free - minG*(L.length + 1))*wts[k + 1]/wsum; }); });
+    const P2 = L.map((o, k) => { const p = { ...o.it, w: o.w, h: o.h, x: Math.round(cx*PX + (PX - o.w)/2 + o.jx), y: Math.round(y) };
+      y += o.h + LABEL + minG + (free - minG*(L.length + 1))*wts[k + 1]/wsum; return p; });
+    const CW2 = MOB ? 150 : 260, CUP = MOB ? 260 : 330, CDN = MOB ? 150 : 210;   // an open patch around where she appears
+    if (P2.some(p => p.x < SX + CW2 && p.x + p.w > SX - CW2)){
+      const up = P2.filter(p => p.y + p.h/2 < SY).reverse(), dn = P2.filter(p => p.y + p.h/2 >= SY);
+      let lim = SY - CUP; up.forEach(p => { if (p.y + p.h > lim) p.y = lim - p.h; lim = p.y - LABEL - 90; });
+      lim = SY + CDN; dn.forEach(p => { if (p.y - LABEL < lim) p.y = lim + LABEL; lim = p.y + p.h + 90; });
+    }
+    P2.forEach(p => placed.push(p)); });
 }
 if (!LOOSE) for (let fill = .8; fill > .3; fill -= .03){
   BH = Math.round(Math.sqrt(AREA/fill/1.45)); BW = Math.round(BH*1.45);
@@ -1072,7 +1079,7 @@ function sendFigureTo(el, i){
 }
 
 /* Path-finding: walk through the gaps between the works, never across them */
-const M = 9, CELL = 8;                                   // clearance around each work, grid size
+const M = 9, CELL = 14;                                   // clearance around each work, grid size
 function rectsNear(x0, y0, x1, y1){
   const out = [];
   for (let bx = Math.floor(x0/BW)-1; bx <= Math.floor(x1/BW)+1; bx++)
@@ -1095,7 +1102,7 @@ function findPath(sx, sy, ex, ey){
   let [scx, scy] = cell(sx, sy), [ecx, ecy] = cell(ex, ey);
   if (blocked[ecy*cols+ecx]){                                   // a spot behind a work: walk to the nearest place where she fits instead
     let best = null, bd = 1e9;
-    for (let y = Math.max(0, ecy - 40); y <= Math.min(rows - 1, ecy + 40); y++) for (let x = Math.max(0, ecx - 40); x <= Math.min(cols - 1, ecx + 40); x++)
+    for (let y = Math.max(0, ecy - 30); y <= Math.min(rows - 1, ecy + 30); y++) for (let x = Math.max(0, ecx - 30); x <= Math.min(cols - 1, ecx + 30); x++)
       if (!blocked[y*cols + x]){ const d = (x - ecx)**2 + (y - ecy)**2; if (d < bd){ bd = d; best = [x, y]; } }
     if (best){ [ecx, ecy] = best; ex = x0 + (ecx + .5)*CELL; ey = y0 + (ecy + .5)*CELL; }
   }
