@@ -577,7 +577,7 @@ const AREA = [filler, ...all].reduce((t, p) => t + (p.w + GAP)*(tall(p) + GAP), 
 let BW, BH, placed;
 const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
-  const MOB = innerWidth < 760, PX = MOB ? 310 : 400, PY = (MOB ? 400 : 430) + LABEL, BOXM = MOB ? 235 : 300, BOXE = MOB ? 190 : 250;   // a collected pinboard: tighter, mixed sizes
+  const MOB = innerWidth < 760, PX = MOB ? 280 : 360, PY = (MOB ? 370 : 400) + LABEL, BOXM = MOB ? 235 : 300, BOXE = MOB ? 190 : 250;   // a collected pinboard: tighter, mixed sizes
   const PRI = [["pati-henqy",0],["dzen-zine",0],["pati-henqy",1],["dzen-zine",1],["arevot",2],["dzen-zine",2]];   // DJ Dale and the zine right around her
   const rank = p => { const k = PRI.findIndex(([sl, c]) => p.i !== undefined && P[p.i].slug === sl && p.c === c); return k < 0 ? 99 : k; };
   const items = all.filter(p => !p.deco).map((p, n) => [p, n]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]), clear = 0;            // every cell holds a work; she starts in the crossing of the gaps in the middle
@@ -597,8 +597,8 @@ if (LOOSE){
   use.sort((a, b) => Math.hypot((a[0] - cx0)*PX, (a[1] - cy0)*PY) - Math.hypot((b[0] - cx0)*PX, (b[1] - cy0)*PY));
   placed = [{ ...filler, away: true, x: SX - filler.w/2, y: SY - tall(filler)/2 }];
   items.forEach((it, n) => { const cell = use[n]; if (!cell) return;
-    const box = it.ring ? BOXM*(.9 + R()*.22) : BOXE*(.55 + R()*.45), f = Math.min(box/it.w, box/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
-    const sx = Math.max(0, PX - w - 90), sy = Math.max(0, PY - LABEL - h - 160);   // nudge off-centre, but always leave a lane she fits through
+    const box = it.ring ? BOXM*(.9 + R()*.22) : BOXE*(.55 + R()*.45), f = Math.min(box/it.w, box/it.h, (PX - 72)/it.w, (PY - LABEL - 142)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
+    const sx = Math.max(0, PX - w - 70), sy = Math.max(0, PY - LABEL - h - 145);   // nudge off-centre, but always leave a lane she fits through
     const jx = sx*(R() - .5), jy = sy*(R() - .5);
     placed.push({ ...it, w, h, x: Math.round(cell[0]*PX + (PX - w)/2 + jx), y: Math.round(cell[1]*PY + (PY - LABEL - h)/2 + jy) }); });
 }
