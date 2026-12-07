@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Lilit Mardanian — mard studio</title>
 <meta name="description" content="Lilit Mardanian — a one-person studio in Yerevan. Event identities, branding, illustration and creative direction. Take a walk through the work.">
-<meta name="theme-color" content="#d3d3d5">
+<meta name="theme-color" content="#e9e9eb">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -32,7 +32,7 @@
 @font-face{font-family:"Martian Mono";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/martian-mono-latin-400-normal.woff2) format("woff2")}
 
 :root{
-  --bg:#d3d3d5; --fg:#151515; --red:#e3241b; --trail:#ffb3a6; --g1:#555557; --g2:#bdbdc0; --g3:#c9c9cc;
+  --bg:#e9e9eb; --fg:#151515; --red:#e3241b; --trail:#ffb3a6; --g1:#555557; --g2:#cdcdd0; --g3:#dcdcdf;
   --font:"Host Grotesk", system-ui, -apple-system, sans-serif;
   --mono:"Martian Mono", ui-monospace, Menlo, monospace;
   --pad:12px;
@@ -49,7 +49,7 @@ img{display:block;max-width:100%}
 a:hover,button:hover{color:var(--g1)}
 
 /* ===== Loader (0% → 100%) ===== */
-#loader{position:fixed;inset:0;z-index:99;background:#d3d3d5;display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:opacity .8s var(--quint)}
+#loader{position:fixed;inset:0;z-index:99;background:#e9e9eb;display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:opacity .8s var(--quint)}
 #loader.done{opacity:0;pointer-events:none}
 /* during the intro the whole map streams past behind the words, at full colour */
 .proj:not(.in){opacity:0} body.intro .proj.ghost{opacity:1;filter:none} body.intro #fig,body.intro #bubble,body.pre #fig{opacity:0}
@@ -137,7 +137,7 @@ body[data-f] .proj.ghost{opacity:.18!important} .proj.ghost{pointer-events:none!
 #shade svg path{fill:#000}
 /* small pixel drawings hidden in the gaps: they light up when the figure walks by */
 .deco{position:absolute;pointer-events:none}
-.deco svg{width:100%;height:100%;display:block;fill:#d3d3d5;transition:fill .8s var(--quint)}
+.deco svg{width:100%;height:100%;display:block;fill:#e9e9eb;transition:fill .8s var(--quint)}
 .deco.lit svg{fill:var(--trail)}
 #bubble{position:fixed;left:0;top:0;z-index:12;pointer-events:none;color:#fff;font-size:18px;font-weight:500;line-height:1.3;padding:9px 19px 10px;white-space:nowrap;
   opacity:0;transition:opacity .35s var(--quint)}
@@ -149,7 +149,7 @@ body[data-f] .proj.ghost{opacity:.18!important} .proj.ghost{pointer-events:none!
 #bubble.think{color:#fff}
 
 /* ===== Chrome ===== */
-.corner{position:fixed;width:26vw;height:26vh;pointer-events:none;z-index:8;background:rgba(211,211,213,.6)}
+.corner{position:fixed;width:26vw;height:26vh;pointer-events:none;z-index:8;background:rgba(233,233,235,.6)}
 .corner.tl{left:0;top:0;-webkit-mask-image:radial-gradient(circle at 0 0,#000 0,transparent 70%);mask-image:radial-gradient(circle at 0 0,#000 0,transparent 70%)}
 .corner.tr{right:0;top:0;-webkit-mask-image:radial-gradient(circle at 100% 0,#000 0,transparent 70%);mask-image:radial-gradient(circle at 100% 0,#000 0,transparent 70%)}
 .corner.bl{left:0;bottom:0;-webkit-mask-image:radial-gradient(circle at 0 100%,#000 0,transparent 70%);mask-image:radial-gradient(circle at 0 100%,#000 0,transparent 70%)}
@@ -160,8 +160,8 @@ footer{bottom:0;padding-bottom:max(var(--pad),env(safe-area-inset-bottom));align
 header .r,footer .r{text-align:right}
 header > *,footer > *{pointer-events:auto}
 header::before,footer::before{content:"";position:absolute;left:0;right:0;z-index:-1;pointer-events:none}
-header::before{top:0;height:150px;background:linear-gradient(#d3d3d5 0%,rgba(211,211,213,.92) 55%,transparent)}
-footer::before{bottom:0;height:170px;background:linear-gradient(rgba(211,211,213,0),rgba(211,211,213,.92) 45%,#d3d3d5)}
+header::before{top:0;height:150px;background:linear-gradient(#e9e9eb 0%,rgba(233,233,235,.92) 55%,transparent)}
+footer::before{bottom:0;height:170px;background:linear-gradient(rgba(233,233,235,0),rgba(233,233,235,.92) 45%,#e9e9eb)}
 .reveal{opacity:0;transform:translateY(10px);transition:opacity .9s var(--quint),transform 1.1s var(--expo)}
 .on .reveal,.reveal.on{opacity:1;transform:none}
 footer .fr{grid-column:-3/-1} header .reveal,footer .reveal{white-space:nowrap} footer .avail{margin-top:0}
@@ -282,7 +282,7 @@ form.contact button{justify-self:start;background:var(--fg);color:var(--bg);padd
 /* filters + map/list: top row, under the name */
 .hrow{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .hrow .chips,.hrow .seg{gap:6px} .hrow .rt{display:flex;gap:6px;align-items:center}
-.hrow button{border:1px solid #b2b2b5;border-radius:22px;padding:7px 16px;color:#3f3f3f;background:rgba(211,211,213,.94);transition:background .25s,color .25s,border-color .25s}
+.hrow button{border:1px solid #b2b2b5;border-radius:22px;padding:7px 16px;color:#3f3f3f;background:rgba(233,233,235,.94);transition:background .25s,color .25s,border-color .25s}
 .hrow button:hover{color:var(--fg);border-color:var(--g1)}
 .hrow button.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .hrow button{white-space:nowrap}
