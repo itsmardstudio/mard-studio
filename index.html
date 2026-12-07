@@ -1274,7 +1274,7 @@ function frame(now){
       else if (F.sleeping && (F.act === "lie" || !onWork())) { if (F.act !== "lie"){ F.act = "lie"; F.actT = now; } }
       else if (still > 25000 && !overlay && (F.act === "sit" || !onWork())) { if (F.act !== "sit"){ F.act = "sit"; F.actT = now; } }
       else if (F.act === "watch" || F.act === "wave"){ /* let it finish */ }
-      else if (F.tour && F.act === "look"){ /* while she talks she keeps looking at you */ }
+      else if (F.act === "look"){ /* she keeps looking at you until she first walks: no sudden drop of the head */ }
       else if (false && still > 9000 && !F.watched){ F.act = "watch"; F.actT = now; F.watched = true; }
       else if (F.act !== "stand"){ F.act = "stand"; F.actT = now; }
       const sd = F.act === "stand" && F.dir === "side", sb = F.act === "stand" && F.dir === "up";   // stop facing the way she walked
