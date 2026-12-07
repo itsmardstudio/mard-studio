@@ -742,8 +742,8 @@ function clampCam(t){
   const M = 40;                                                 /* a small margin past the outer works */
   const fit = Math.max((innerWidth - 2*M)/(WB.x1 - WB.x0), (innerHeight - 2*M)/(WB.y1 - WB.y0));   /* the map always fills the screen */
   if (t.s < fit) t.s = fit;
-  const m = M/t.s, X0 = WB.x0 - m, X1 = WB.x1 + m, Y0 = WB.y0 - m, Y1 = WB.y1 + m;
-  const vw = innerWidth/t.s, vh = innerHeight/t.s, wx = -t.x/t.s, wy = -t.y/t.s;
+  const vw = innerWidth/t.s, vh = innerHeight/t.s, wx = -t.x/t.s, wy = -t.y/t.s, m = M/t.s;
+  const X0 = Math.min(WB.x0 - m, CX - vw/2), X1 = Math.max(WB.x1 + m, CX + vw/2), Y0 = Math.min(WB.y0 - m, CY - vh/2), Y1 = Math.max(WB.y1 + m, CY + vh/2);   /* she can always sit in the exact centre of the screen */
   const nx = (X1 - X0) <= vw ? (X0 + X1)/2 - vw/2 : Math.min(Math.max(wx, X0), X1 - vw);
   const ny = (Y1 - Y0) <= vh ? (Y0 + Y1)/2 - vh/2 : Math.min(Math.max(wy, Y0), Y1 - vh);
   t.x = -nx*t.s; t.y = -ny*t.s;
@@ -778,7 +778,7 @@ function homeScale(){                                       // fit the 12 projec
   const s = Math.min((innerWidth/2 - 30)/hw, (innerHeight/2 - (mob ? 60 : 110))/hh)*(GRID ? (mob ? 1.5 : 1.02) : (mob ? 1.3 : 1.75));    // closer in: the nearest works around the figure
   return mob ? Math.max(s, innerWidth*.3/290) : s;
 }
-function homeView(){ fitS = homeScale(); const v = { s: fitS, x: innerWidth/2 - CX*fitS, y: innerHeight/2 - CY*fitS }; clampCam(v); fitS = v.s; return v; }   /* already inside the map's limits: the zoom-out lands exactly, no swoop after */
+function homeView(){ fitS = homeScale(); const v = { s: fitS, x: 0, y: 0 }; clampCam(v); v.x = innerWidth/2 - CX*v.s; v.y = innerHeight/2 - CY*v.s; clampCam(v); fitS = v.s; return v; }   /* already inside the map's limits: the zoom-out lands exactly, no swoop after */
 function zoomAt(f, sx, sy){
   const allS = Math.max((innerWidth - 80)/(WB.x1 - WB.x0), (innerHeight - 80)/(WB.y1 - WB.y0));   /* zoomed all the way out, the works still fill the whole screen: no empty frame around them */
   const floor = innerWidth < 760 && TOUCH ? Math.max(.24, fitS*.55, allS) : allS;   // phones stop zooming out earlier: a whole map of big images at once makes Safari reload the page
@@ -967,7 +967,7 @@ DECO.flower = `<svg viewBox="${FIG.flower.vb.join(" ")}">${pathsOf(FIG.flower)}<
 DECO.pattern = `<svg viewBox="${FIG.pattern.vb.join(" ")}">${pathsOf(FIG.pattern)}</svg>`;
 const F = { x:0, y:0, a:-Math.PI/2, dist:0, queue:[], targetKey:null, atKey:null, strokes:null, pts:null };
 const visited = new Set();
-const SPEED = 430, NS = "http://www.w3.org/2000/svg", rnd = (a,b) => a + Math.random()*(b-a);
+const SPEED = 600, NS = "http://www.w3.org/2000/svg", rnd = (a,b) => a + Math.random()*(b-a);
 const keyOf = el => { const b = el.closest(".block"); return `${b.dataset.bx},${b.dataset.by},${el.dataset.k}`; };
 function worldRectOf(el){
   const b = el.closest(".block"), bx = +b.dataset.bx, by = +b.dataset.by, p = placed[+el.dataset.k];
