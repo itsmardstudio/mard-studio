@@ -486,7 +486,7 @@ const P = [
   tiles:[MF("the-noosh","session","l","i","Live session, YouTube cover"), MF("the-noosh","ph-up","q1","i","First photoshoot"), MF("the-noosh","ph-laugh","q2","i","First photoshoot"), MF("the-noosh","ph-guitar","q3","i","First photoshoot"), MF("the-noosh","ph-tall","q4","i","First photoshoot"), MF("the-noosh","ph-stripes","q4","i","First photoshoot"), MF("the-noosh","ph-floor","q5","i","First photoshoot"), MF("the-noosh","ph-row","q6","i","First photoshoot"), MF("the-noosh","ph-top","q3","i","First photoshoot"), MF("the-noosh","ph-drum","q7","i","First photoshoot"), MF("the-noosh","ph-dark","q8","i","First photoshoot"), MF("the-noosh","reel-3","q9","i","Reel shoot, on film"), MF("the-noosh","reel-1","q10","i","Reel shoot, on film"), MF("the-noosh","reel-4","q10","i","Reel shoot, on film"), MF("the-noosh","reel-2","q10","i","Reel shoot, on film"),
          MF("the-noosh","poster","s","i","Live session, album cover"), MF("the-noosh","live-1","q3","i","Live session, on film"), MF("the-noosh","live-2","q10","i","Live session, on film"), MF("the-noosh","live-4","q10","i","Live session, on film"), MF("the-noosh","live-3","q3","i","Live session, on film"), MF("the-noosh","live-5","q10","i","Live session, on film"), MF("the-noosh","live-6","q3","i","Live session, on film"), MF("the-noosh","live-7","q3","i","Live session, on film"), MF("the-noosh","film-1","fp","i","Rehearsal, on film"), MF("the-noosh","film-2","fp","i","Rehearsal, on film")],
   layout:[["ph-up"],["ph-laugh","ph-guitar"],["ph-tall","ph-stripes"],["ph-floor"],["ph-row"],["ph-top","ph-drum"],["ph-dark"],["session"],["poster"],["live-1"],["live-2","live-4","live-5"],["live-3"],["live-6","live-7"],["reel-3"],["reel-1","reel-4","reel-2"],["film-1","film-2"]],
-  canvas:["session","ph-up","ph-stripes","poster","live-1","reel-1","ph-laugh","live-4","reel-3","film-1"],
+  canvas:["session","ph-up","poster","live-1","reel-1","ph-stripes"],
   rowNotes:{ "ph-up": ["First photoshoot", "I directed their first ever photoshoot: a lived-in Yerevan room, a carpet, a sofa and the instruments, warm and a little nostalgic, like the music."],
     session: ["Live session", "For their live session I found the location, a stone hall, and shaped the overall direction: the light, the mood and how the band stands. I designed the YouTube and album covers, and took film photos on the day."],
     "reel-3": ["Their Instagram reel", "I shot and graded their reel for Instagram, and photographed the session on film alongside it."],
@@ -530,7 +530,7 @@ const P = [
   tiles:[MF("dzen-zine","flip","dz","v","The printed zine"), MF("dzen-zine","mood","md","i","Research board"), { ...MF("dzen-zine","sketch","sk","i","Letter sketches"), w: "62%" },
          MF("dzen-zine","oj","zs","i","Օճ"), MF("dzen-zine","vay","zs","i","Վա՜յ"), MF("dzen-zine","he","zs","i","Հը՞"), MF("dzen-zine","shop-cover","z1","i","In the TUMO Studios shop"), MF("dzen-zine","shop-aaa","z2","i","Ա՜, printed"), MF("dzen-zine","shop-vay","z3","i","Վա՜յ, printed")],
   layout:[["shop-cover"],["shop-aaa","shop-vay"],["flip"],["mood"],["sketch"],["oj","vay","he"]],
-  canvas:["shop-cover","flip","vay"],
+  canvas:["shop-cover","flip"],
   rowNotes:{ mood: ["Research", "I started by collecting mouths: lips, teeth, grills, screams. The plan in my notes: Armenian interjections, six emotions, eight spreads, one sound per page."],
     sketch: ["Letters", "Every sound got its own letterform: bubbly for surprise, spiky for pain, dotted, outlined, heavy. Drawn by hand first, then rebuilt on a grid."],
     "shop-cover": ["In the shop", "Dzen was printed and is sold at the TUMO Studios shop."],
@@ -598,7 +598,7 @@ let BW, BH, placed;
 const LOOSE = true; let LOOSE_PY = 0;                                          // an airy, even grid: every file small and centred in its own cell, her in the middle
 if (LOOSE){
   const MOB = innerWidth < 760, PX = MOB ? 470 : 640, PY = (MOB ? 600 : 760) + LABEL, BOXM = MOB ? 420 : 600, BOXE = MOB ? 330 : 440;   // big works, a tiny figure   // a collected pinboard: tighter, mixed sizes
-  const PRI = [["pati-henqy",0],["dzen-zine",0],["pati-henqy",1],["dzen-zine",1],["arevot",0],["dzen-zine",2],["arevot",1]];   // DJ Dale and the zine right around her
+  const PRI = [["pati-henqy",0],["dzen-zine",0],["arevot",0],["tumo-calendar",0],["pati-henqy",1],["dzen-zine",1]];   // DJ Dale and the zine right around her
   const rank = p => { const k = PRI.findIndex(([sl, c]) => p.i !== undefined && P[p.i].slug === sl && p.c === c); return k < 0 ? 99 : k; };
   const items = all.filter(p => !p.deco).map((p, n) => [p, n]).sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]), clear = 0;            // every cell holds a work; she starts in the crossing of the gaps in the middle
   const asp = MOB ? .55 : Math.max(1.2, innerWidth/innerHeight)*PY/PX;
@@ -617,6 +617,12 @@ if (LOOSE){
   use.sort((a, b) => Math.hypot((a[0] - cx0)*PX, (a[1] - cy0)*PY) - Math.hypot((b[0] - cx0)*PX, (b[1] - cy0)*PY));
   placed = [{ ...filler, away: true, x: SX - filler.w/2, y: SY - tall(filler)/2 }];
   const cols = {};                                               // loose columns: each column stacks its works with its own random gaps, so no row ever lines up
+  { const N = Math.min(items.length, use.length), near = (a, b) => Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1;   // no two files of one project side by side
+    const clash = (n, cell) => { for (let k = 0; k < N; k++) if (k !== n && items[k].i === items[n].i && near(use[k], cell)) return true; return false; };
+    const early = n => { for (let k = 0; k < n; k++) if (items[k].i === items[n].i && near(use[k], use[n])) return true; return false; };
+    for (let pass = 0; pass < 10; pass++) for (let n = 0; n < N; n++){ if (!early(n)) continue;
+      for (let m = N - 1; m > n; m--){ if (rank(items[m]) < 99 || items[m].i === items[n].i) continue;
+        [use[n], use[m]] = [use[m], use[n]]; if (!clash(n, use[n]) && !clash(m, use[m])) break; [use[n], use[m]] = [use[m], use[n]]; } } }
   items.forEach((it, n) => { const cell = use[n]; if (!cell) return;
     const tall = it.h > it.w*1.1, box = (it.ring ? BOXM*(.92 + R()*.16) : BOXE*(.85 + R()*.3))*(tall ? 1.12 : 1), f = Math.min(box/it.w, box/it.h, (PX - 100)/it.w, (PY - LABEL - 142)/it.h), w = Math.round(it.w*f), h = Math.round(it.h*f);
     const jx = Math.max(0, PX - w - 100)*(R() - .5);   // a lane at least 100px wide between columns
