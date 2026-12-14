@@ -405,7 +405,7 @@ const $ = s => document.querySelector(s);
 const GLOW = {"assets/mesrop-sarkisian/cover.jpg":"#5a4848","assets/gaiff/cover.jpg":"#e83816","assets/artbox-hub/cover.jpg":"#da5f24","assets/east-west-residency/cover.jpg":"#74738b","assets/dzen-zine/cover.jpg":"#d68c28","assets/christmas-blanket/cover.jpg":"#c2a13c","assets/pati-henqy/cover.jpg":"#484f5a","assets/the-noosh/cover.jpg":"#e3731b","assets/state-philharmonic/cover.jpg":"#2c4477","assets/bari-bakht/cover.jpg":"#bf342f","assets/arevot/cover.jpg":"#2c66ad","assets/pati-henqy/m/goshacobs-p.jpg":"#74312e","assets/pati-henqy/m/dale-p.jpg":"#6f3433","assets/pati-henqy/m/ruben-p.jpg":"#75302e","assets/pati-henqy/m/supacooks-p.jpg":"#73322f","assets/pati-henqy/m/hero-p.jpg":"#5b474b","assets/arevot/m/leon-p.jpg":"#803289","assets/arevot/m/dave-pad-p.jpg":"#931c0f","assets/arevot/m/henna-onna-p.jpg":"#a2755a","assets/arevot/m/nouq-p.jpg":"#560daa","assets/arevot/m/scruscru-p.jpg":"#950d85","assets/arevot/m/dale-p.jpg":"#713269","assets/arevot/m/jino-dollini-p.jpg":"#92103e","assets/arevot/m/hero-p.jpg":"#cf712f","assets/pati-henqy/m/process-t.jpg":"#65433d","assets/pati-henqy/m/ticket-t.jpg":"#842c1e","assets/pati-henqy/m/night-t.jpg":"#584b4b","assets/arevot/m/jino-dollini-card-t.jpg":"#bd7941","assets/arevot/m/arax-t.jpg":"#005fbd","assets/arevot/m/leon-card-t.jpg":"#b37b4b","assets/arevot/m/henna-onna-card-t.jpg":"#c48f3a","assets/arevot/m/nouq-card-t.jpg":"#a1875d","assets/arevot/m/scruscru-card-t.jpg":"#aa6539","assets/arevot/m/dale-card-t.jpg":"#aa6854","assets/arevot/m/badge-t.jpg":"#ff4e00","assets/arevot/m/dave-pad-card-t.jpg":"#9f6541"};   // one colour taken from each work (for the hover glow)
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;   // visitors who asked for less motion get simple fades
 /* One file = one tile. r: p = portrait 4:5, l = landscape 16:9, s = square. kind: v = video, i = image */
-const RATIO = { p:[4,5], l:[16,9], s:[1,1], fb:[2048,1072], ph:[3,2], nl:[1758,1005], nm:[1600,1000], q1:[1728,1273], q2:[1805,1240], q3:[1947,1293], q4:[1293,1946], q5:[1680,1058], q6:[1947,937], q7:[1799,1293], q8:[1088,719], q9:[2576,1726], q10:[1726,2576], z1:[635,802], z2:[812,621], z3:[792,611], nlt:[6384,3508], ns:[1756,1014], fp:[857,1280], f43:[4,3], q916:[9,16], ab:[1600,1008], c854:[854,1000], c1000:[1000,854], c34:[3,4], dz:[1846,1080], zs:[1330,1037], sk:[572,596], md:[1638,688] };
+const RATIO = { sp:[2660,1140], p:[4,5], l:[16,9], s:[1,1], fb:[2048,1072], ph:[3,2], nl:[1758,1005], nm:[1600,1000], q1:[1728,1273], q2:[1805,1240], q3:[1947,1293], q4:[1293,1946], q5:[1680,1058], q6:[1947,937], q7:[1799,1293], q8:[1088,719], q9:[2576,1726], q10:[1726,2576], z1:[635,802], z2:[812,621], z3:[792,611], nlt:[6384,3508], ns:[1756,1014], fp:[857,1280], f43:[4,3], q916:[9,16], ab:[1600,1008], c854:[854,1000], c1000:[1000,854], c34:[3,4], dz:[1846,1080], zs:[1330,1037], sk:[572,596], md:[1638,688] };
 const MF = (slug, id, r, kind, label) => { const b = `assets/${slug}/m/${id}`;
   return { id, r, kind, label, tile: b + (kind === "v" ? "-t.mp4" : "-t.jpg"), poster: b + (kind === "v" ? "-p.jpg" : "-t.jpg"), full: b + (kind === "v" ? ".mp4" : ".jpg") }; };
 const ARTISTS = [["dale","Dale"],["dave-pad","Dave Pad"],["henna-onna","Henna Onna"],["jino-dollini","Jino Dollini"],["leon","León"],["nouq","Nouq"],["scruscru","Scruscru"]];
@@ -515,6 +515,14 @@ const P = [
   role:"Logo and lettering", built:["Hand-drawn logo","Brush sketches","Custom title lettering"],
   media:[], credits:"", link:"https://www.instagram.com/itsthenoosh.band/",
   desc:"The Noosh’s logo, drawn by hand from the start. I wrote the band’s name in Armenian with a brush pen again and again until the letters became one flowing mark, warm and Armenian but their own. The same hand later shaped their title lettering."},
+ {slug:"noosh-haralo", name:"The Noosh — Haralo cover", short:"Haralo Cover", client:"The Noosh", year:"2026", cats:["Creative Direction","Photo & Video"], size:260, dark: true,
+  tiles:[MF("noosh-haralo","cover","s","i","Haralo, single cover"), MF("noosh-haralo","spotify","sp","i","Spotify cover")],
+  layout:[["cover"],["spotify"]],
+  canvas:["cover"],
+  rowNotes:{ "spotify": ["Spotify", "From the same shoot: the wide cover for the band’s Spotify page."] },
+  role:"Creative direction of the shoot, and design", built:["Single cover","Studio portrait shoot","Spotify cover"],
+  media:[], credits:"", link:"https://www.instagram.com/itsthenoosh.band/",
+  desc:"The cover for Haralo, The Noosh’s new single. I creatively directed the studio portrait shoot of their singer, then designed the single cover and the band’s Spotify cover from it."},
  {slug:"tumo-calendar", name:"TUMO Studios Calendar 2026", short:"TUMO Calendar", client:"TUMO Studios", year:"2026", cats:["Branding"], size:260,
   tiles:[MF("tumo-calendar","pair","ph","i","Two colourways"), MF("tumo-calendar","brown","ph","i","Silkscreen, brown and blue"), MF("tumo-calendar","detail","ph","i","Silkscreen detail"), MF("tumo-calendar","grey","ph","i","Silkscreen, grey and white")],
   layout:[["pair"],["brown"],["detail"],["grey"]],
@@ -1066,6 +1074,7 @@ const FACTS = {
   "the-noosh": "I directed their first photoshoot",
   "noosh-live": "I found this stone hall for them",
   "noosh-reel": "I shot and graded this one myself",
+  "noosh-haralo": "I set up this whole shoot myself",
   "noosh-logo": "I drew their logo by hand",
   "tumo-calendar": "every circle is a day",
   "bari-bakht": "this one became a printed cushion",
@@ -1339,7 +1348,7 @@ addEventListener("pointerdown", () => { if (F.tour && performance.now() - F.tour
 addEventListener("keydown", () => { if (F.tour && performance.now() - F.tourT > 250) nextLine(); });
 function endTour(){ if (!F.tour) return; F.tour = false; F.toured = performance.now(); F.easing = true; flyTo(homeView(), 1800, () => { F.easing = false; document.body.classList.remove("locked"); teachLook(); }); }
 function enterWalk(h){                                       // she is already standing in the middle: the intro opens on her wave
-  F.x = CX; F.y = CY - 300; F.a = Math.PI/2; F.queue = [[CX, CY]]; F.fast = false; F.wander = false; F.entering = true; F.dir = "down"; F.dkey = "down";   // she walks in from just above the screen
+  F.x = CX; F.y = CY; F.a = Math.PI/2; F.queue = []; F.fast = false; F.wander = false; F.entering = true; F.dir = "down"; F.dkey = "down";   // she starts in the middle, straight into the wave
 }
 let SEEN = false; try { SEEN = sessionStorage.getItem("mard-seen") === "1"; } catch (_) {}   // only skipped on a reload in the same tab
 const QUICK = !/[?&]intro/.test(location.search) && (SEEN || location.hash.length > 1);   // reload in this tab, or came for one project: no show. mard.studio/?intro always plays it
