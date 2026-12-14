@@ -288,7 +288,7 @@ form.contact button{justify-self:start;background:var(--fg);color:var(--bg);padd
 .hrow button{white-space:nowrap}
 @media (max-width:1360px) and (min-width:761px){ .hrow button{padding:6px 12px;font-size:15px} }
 /* one small "All ▾" menu instead of a row of category buttons */
-.hrow .fbtn{display:inline-flex;align-items:center;gap:6px;background:var(--fg);border-color:var(--fg);color:var(--bg)} .fbtn i{font-style:normal;font-size:11px;transition:transform .25s}
+.hrow .fbtn{display:inline-flex;align-items:center;gap:6px;background:var(--fg);border-color:var(--fg);color:var(--bg)} .fbtn i{font-style:normal;font-size:17px;line-height:1;transition:transform .25s}
 .hrow.open .fbtn i{transform:rotate(180deg)}
 @media (min-width:761px){
   .hrow{position:relative;align-items:flex-start}
@@ -297,7 +297,7 @@ form.contact button{justify-self:start;background:var(--fg);color:var(--bg);padd
 }
 @media (max-width:760px){
   .hrow{flex-wrap:wrap;gap:8px} .hrow button{padding:6px 14px}
-  .hrow .fbtn{display:inline-flex;align-items:center;gap:6px;order:0;background:var(--fg);border-color:var(--fg);color:var(--bg)} .fbtn i{font-style:normal;font-size:11px;transition:transform .25s}
+  .hrow .fbtn{display:inline-flex;align-items:center;gap:6px;order:0;background:var(--fg);border-color:var(--fg);color:var(--bg)} .fbtn i{font-style:normal;font-size:17px;line-height:1;transition:transform .25s}
   .hrow.open .fbtn i{transform:rotate(180deg)}
   .hrow .rt{order:1;margin-left:auto} #zFit{display:none}
   .hrow .chips{order:2;display:none;width:100%;flex-wrap:wrap;gap:8px}
@@ -1097,7 +1097,7 @@ const mouse = { x: 0, y: 0, on: false, overProj: null };
 addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; if (F.sleeping) lastInput = performance.now();
   const h = e.target.closest && e.target.closest(".proj[data-i]"); if (h !== mouse.overProj){ mouse.overProj = h; if (h) TH.hoverAt = performance.now(); } });
 document.addEventListener("pointerleave", () => { mouse.on = false; mouse.overProj = null; });
-const TH = { text: null, until: 0, next: 0, last: -1, hoverAt: 0, hoverShown: 0, count: 0, MAX: 999 };
+const TH = { near: new Set(), text: null, until: 0, next: 0, last: -1, hoverAt: 0, hoverShown: 0, count: 0, MAX: 999 };
 const pick = (arr) => { let k; do k = Math.floor(Math.random()*arr.length); while (arr.length > 1 && k === TH.last); TH.last = k; return arr[k]; };
 function think(now, state){
   if (state === "sleep") return "z z z";
@@ -1106,9 +1106,19 @@ function think(now, state){
   if (mouse.overProj && now - TH.hoverAt > 600 && TH.hoverShown !== TH.hoverAt){
     const pr = P[+mouse.overProj.dataset.i]; TH.hoverShown = TH.hoverAt; TH.text = (pr && FACTS[pr.slug]) || pick(HOVER_THOUGHTS); TH.until = now + 3200; TH.count++;
   } else if (mouse.overProj && TH.hoverShown !== TH.hoverAt && now - TH.hoverAt > 700) TH.hoverShown = TH.hoverAt;
+  // she stops next to a work → one line about it (once per work)
+  if (!TH.text && state !== "walk" && now - F.stillSince > 450){ const i = nearProj(); if (i >= 0 && !TH.near.has(i) && FACTS[P[i].slug]){ TH.near.add(i); TH.text = FACTS[P[i].slug]; TH.until = now + 3800; TH.count++; } }
   if (TH.text && now > TH.until){ TH.text = null; TH.next = now + 5000 + Math.random()*3000; }
-  if (!TH.text && TH.count < TH.MAX && now > TH.next && now - F.stillSince > 1500){ TH.text = pick(THOUGHTS); TH.until = now + 4800; TH.count++; }
+  if (!TH.text && now > 60000 && TH.count < TH.MAX && now > TH.next && now - F.stillSince > 1500){ TH.text = pick(THOUGHTS); TH.until = now + 4800; TH.count++; }
   return TH.text;
+}
+function nearProj(){                                         // the work she is standing next to, if any
+  const bx = Math.floor(F.x/BW), by = Math.floor(F.y/BH); let best = -1, bd = 170;
+  for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) placed.forEach(p => {
+    if (p.deco || p.i < 0) return;
+    const x = (bx+ox)*BW + p.x, y = (by+oy)*BH + p.y, d = Math.hypot(Math.max(x - F.x, 0, F.x - x - p.w), Math.max(y - F.y, 0, F.y - y - tall(p)));
+    if (d < bd){ bd = d; best = p.i; } });
+  return best;
 }
 let visitT = 0;
 function markVisits(now){
@@ -1314,7 +1324,7 @@ function frame(now){
   const needOpen = !OPENED && WALKS >= 2 && !walking;               // walked around but never opened a work
   const hint = now > 60000 && introDone && !overlay && !F.entering && !hello && !F.easing && (F.toured ? needOpen : (needWalk || needLook || needOpen));
   const lookTurn = needLook && (!needWalk || Math.floor((now - LOOK.since)/4500) % 2 === 1);
-  const thought = introDone && !overlay && !hint && !hello && !F.entering && !F.easing && (now > 60000 || mouse.overProj || (TH.text && now < TH.until)) ? think(now, state) : null;
+  const thought = introDone && !overlay && !hint && !hello && !F.entering && !F.easing && (now > 60000 || hasWalked || mouse.overProj || (TH.text && now < TH.until)) ? think(now, state) : null;
   const zoomed = !overlay && introDone && !F.entering && (hello || hint || thought || cam.s >= fitS*1.35);
   const txt = hello ? TOUR[Math.min(TOUR.length - 1, F.tourI)] : hint ? (needOpen && !needWalk && (!needLook || Math.floor(now/5000) % 2) ? (TOUCH ? "Tap a work to open it" : "Click a work to open it") : lookTurn ? (LOOK.swiped ? (TOUCH ? "Pinch to zoom out" : "Pinch to zoom out and see more") : TOUCH ? "Drag or pinch to look around" : "Swipe to move, pinch to zoom out") : TOUCH ? "Tap anywhere to walk me" : "Click anywhere to walk me") : thought || "";
   if (txt && bubble.textContent !== txt) bubble.textContent = txt;
