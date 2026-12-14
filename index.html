@@ -1229,7 +1229,7 @@ function frame(now){
   // a stroll, not a run: ease in at the start, ease out near the end
   const EASE = F.fast ? 240 : 140;
   let remain = 0; for (let q = 0, px = F.x, py = F.y; q < F.queue.length && remain < EASE; q++){ remain += Math.hypot(F.queue[q][0] - px, F.queue[q][1] - py); px = F.queue[q][0]; py = F.queue[q][1]; }
-  const want = F.queue.length ? SPEED*(F.fast ? 2.7 : F.entering ? .8 : 1)*Math.min(1, .18 + remain/EASE) : 0;
+  const want = F.queue.length ? SPEED*(F.fast ? 2.7 : F.entering ? .6 : 1)*Math.min(1, .18 + remain/EASE) : 0;
   F.v = (F.v || 0) + (want - (F.v || 0))*Math.min(1, dt*(want > (F.v || 0) ? 3 : 8));
   let budget = Math.max(F.queue.length ? 18 : 0, F.v)*dt; const walking = steering || F.queue.length > 0;
   while (F.queue.length && budget > 0){
@@ -1237,7 +1237,7 @@ function frame(now){
     if (d > .5){ const want = Math.atan2(dy,dx); let da = want - F.a; da = Math.atan2(Math.sin(da), Math.cos(da)); F.a += da*.35; }
     if (d > 0){ F.x += dx/d*st; F.y += dy/d*st; }
     F.dist += st; budget -= st; if (st >= d) F.queue.shift();
-    scratch(F.x, F.y);
+    if (!F.entering) scratch(F.x, F.y);   // no trail for the walk in
   }
   if (walking) markVisits(now);
   if (F.entering && !F.queue.length){ F.entering = false; F.arrived = now; F.tour = true; F.tourI = 0; F.tourT = now; revealWorld(700); }
@@ -1270,7 +1270,7 @@ function frame(now){
       F.idleT0 = now; F.act = null;
     } else {
       const still = now - (F.idleT0 || now);
-      if (F.tour && F.tourI === 0 && !F.waved) { if (F.act !== "look"){ F.act = "look"; F.actT = now; F.waved = true; F.dir = "down"; F.dkey = "down"; }   /* she just looks at you: no wave */ }
+      if (F.tour && F.tourI === 0 && !F.waved) { F.act = "wave"; F.actT = now; F.waved = true; F.dir = "down"; F.dkey = "down"; }   /* she arrives, waves once, then looks down */
       else if (F.sleeping && (F.act === "lie" || !onWork())) { if (F.act !== "lie"){ F.act = "lie"; F.actT = now; } }
       else if (still > 25000 && !overlay && (F.act === "sit" || !onWork())) { if (F.act !== "sit"){ F.act = "sit"; F.actT = now; } }
       else if (F.act === "watch" || F.act === "wave"){ /* let it finish */ }
@@ -1279,7 +1279,7 @@ function frame(now){
       else if (F.act !== "stand"){ F.act = "stand"; F.actT = now; }
       const sd = F.act === "stand" && F.dir === "side", sb = F.act === "stand" && F.dir === "up";   // stop facing the way she walked
       const done = pose(sd ? "stand-side" : sb ? "stand-back" : F.act, (now - F.actT)/1000, sd && !F.left);
-      if (done && (F.act === "watch" || F.act === "wave")){ F.act = F.tour ? "look" : "stand"; F.actT = now; F.dir = "down"; F.dkey = "down"; }
+      if (done && (F.act === "watch" || F.act === "wave")){ F.act = "stand"; F.actT = now; F.dir = "down"; F.dkey = "down"; }
       if (still < 50) F.watched = false;
     }
   }
@@ -1339,7 +1339,7 @@ addEventListener("pointerdown", () => { if (F.tour && performance.now() - F.tour
 addEventListener("keydown", () => { if (F.tour && performance.now() - F.tourT > 250) nextLine(); });
 function endTour(){ if (!F.tour) return; F.tour = false; F.toured = performance.now(); F.easing = true; flyTo(homeView(), 1800, () => { F.easing = false; document.body.classList.remove("locked"); teachLook(); }); }
 function enterWalk(h){                                       // she is already standing in the middle: the intro opens on her wave
-  F.x = CX; F.y = CY; F.a = Math.PI/2; F.queue = []; F.fast = false; F.wander = false; F.entering = true; F.dir = "down"; F.dkey = "down";
+  F.x = CX; F.y = CY - 300; F.a = Math.PI/2; F.queue = [[CX, CY]]; F.fast = false; F.wander = false; F.entering = true; F.dir = "down"; F.dkey = "down";   // she walks in from just above the screen
 }
 let SEEN = false; try { SEEN = sessionStorage.getItem("mard-seen") === "1"; } catch (_) {}   // only skipped on a reload in the same tab
 const QUICK = !/[?&]intro/.test(location.search) && (SEEN || location.hash.length > 1);   // reload in this tab, or came for one project: no show. mard.studio/?intro always plays it
