@@ -1153,25 +1153,31 @@ const SND = (() => {
   ["pointerdown", "touchend", "keydown"].forEach(ev => addEventListener(ev, wake, true));
   function set(v){ on = v; if (on){ init(); unlockIOS(); ctx.resume(); } else if (keep) keep.pause(); btn.innerHTML = on ? ICON_ON : ICON_OFF; btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on); try { localStorage.setItem("mard-sound", on ? "1" : "0"); } catch (e) {} }
   btn.addEventListener("click", e => { e.stopPropagation(); set(!on); if (on) setTimeout(() => SND.hello(), 30); });
-  function drop(f0, f1, dur, vol, when = 0){                    // a water drop: a round sine whose pitch slides from f0 to f1
+  function where(){                                             // how close she is to the middle of the screen (0 far … 1 centre), and left/right
+    const sx = F.x*cam.s + cam.x, sy = F.y*cam.s + cam.y, d = Math.hypot(sx - innerWidth/2, sy - innerHeight/2), R = Math.hypot(innerWidth, innerHeight)/2;
+    const near = Math.max(0, Math.min(1, 1 - d/(R*1.5)));
+    return { gain: .1 + .9*Math.pow(near, 1.6), pan: Math.max(-1, Math.min(1, (sx - innerWidth/2)/(innerWidth/2)))*.6 };
+  }
+  function drop(f0, f1, dur, vol, when = 0, pan = 0){           // a water drop: a round sine whose pitch slides from f0 to f1
     if (!on || !ctx) return; const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
     o.frequency.setValueAtTime(f0, t); o.frequency.setTargetAtTime(f1, t, .025);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + dur*.6);
-    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .05);
+    o.connect(g); if (pan && ctx.createStereoPanner){ const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out);
+    o.start(t); o.stop(t + dur + .05);
   }
   const SC = [0, 3, 5, 7, 10, 12]; let stepK = 0;
   return {
     walk(dist, now){ if (!on) return;                             // a soft line of drops as she walks
       if (dist < lastStep){ lastStep = dist; return; }
-      if (dist - lastStep > 85 && now - lastT > 170){ lastStep = dist; lastT = now; const k = SC[(stepK++ + Math.floor(Math.random()*3)) % SC.length], m = Math.pow(2, k/12); drop(900*m, 1300*m, .07, .09); } },
+      if (dist - lastStep > 85 && now - lastT > 170){ lastStep = dist; lastT = now; const k = SC[(stepK++ + Math.floor(Math.random()*3)) % SC.length], m = Math.pow(2, k/12); const w = where(); drop(900*m, 1300*m, .07, .09*w.gain, 0, w.pan); } },   // far away she's barely audible, and grows louder as she comes closer
     open(){ drop(300, 700, .35, .22); },                          // one deep drop
     close(){ drop(700, 360, .25, .14); },                         // …and back down
     speak(txt = ""){                                               // she "talks" in droplets: one little drop per syllable, like a voice
       const syl = Math.max(3, Math.min(14, Math.round((txt.match(/[aeiouyաեէըիոօւ]+/gi) || []).length*.9) || txt.length/4));
-      const base = 1100*Math.pow(2, (Math.random()*4 - 2)/12); let w = 0;
+      const base = 1100*Math.pow(2, (Math.random()*4 - 2)/12), pos = where(); let w = 0;
       for (let k = 0; k < syl; k++){
         const m = Math.pow(2, SC[Math.floor(Math.random()*4)]/12), last = k === syl - 1;
-        drop(base*m*.82, base*m*(last ? .9 : 1.25), last ? .11 : .055, .065 + Math.random()*.02, w);   // the last one dips, like the end of a sentence
+        drop(base*m*.82, base*m*(last ? .9 : 1.25), last ? .11 : .055, (.065 + Math.random()*.02)*Math.max(.35, pos.gain), w, pos.pan);   // the last one dips, like the end of a sentence
         w += .062 + Math.random()*.035 + (Math.random() < .12 ? .07 : 0);   // now and then a tiny pause between words
       } },
     tick(){ drop(1500, 2200, .05, .08); },
