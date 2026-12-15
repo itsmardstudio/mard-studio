@@ -1145,7 +1145,12 @@ const SND = (() => {
     keep.play().catch(() => {});
     if (ctx){ const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0); }
   }
-  addEventListener("pointerdown", () => { if (on && ctx && ctx.state !== "running") ctx.resume(); }, true);
+  // sound starts ON (unless the visitor turned it off before); browsers only allow it after the first tap/click/key, so it wakes up then
+  try { on = localStorage.getItem("mard-sound") !== "0"; } catch (e) { on = true; }
+  btn.innerHTML = on ? ICON_ON : ICON_OFF; btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on);
+  const wake = e => { if (!on || (e && e.target && e.target.closest && e.target.closest("#snd"))) return;
+    init(); unlockIOS(); if (ctx.state !== "running") ctx.resume(); };
+  ["pointerdown", "touchend", "keydown"].forEach(ev => addEventListener(ev, wake, true));
   function set(v){ on = v; if (on){ init(); unlockIOS(); ctx.resume(); } else if (keep) keep.pause(); btn.innerHTML = on ? ICON_ON : ICON_OFF; btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on); try { localStorage.setItem("mard-sound", on ? "1" : "0"); } catch (e) {} }
   btn.addEventListener("click", e => { e.stopPropagation(); set(!on); if (on) setTimeout(() => SND.hello(), 30); });
   function drop(f0, f1, dur, vol, when = 0){                    // a water drop: a round sine whose pitch slides from f0 to f1
