@@ -368,7 +368,7 @@ form.contact .note{min-height:1.2em;font-size:13px}
   <div class="reveal hide-m"></div>
   <div class="reveal r"><button data-open="about">About</button>&nbsp;&nbsp;&nbsp;&nbsp;<button data-open="contact">Contact</button></div>
   <div class="reveal hrow"><button class="fbtn" type="button" aria-expanded="false">All <i>▾</i></button><span class="chips"><button data-f="" class="on">All</button><button data-f="Branding">Branding</button><button data-f="Illustration">Illustration</button><button data-f="Creative-Direction">Creative Direction</button><button data-f="Event-Design">Event Design</button><button data-f="Photo-Video">Photo &amp; Video</button></span>
-    <span class="rt"><span style="display:none"><button id="zOut">−</button><span id="zoom">100%</span><button id="zIn">+</button></span><button id="zFit">Fit</button><span class="seg"><button data-map class="on">Map</button><button data-list>List</button></span></span></div>
+    <span class="rt"><button id="snd" type="button" aria-pressed="false">Sound off</button><span style="display:none"><button id="zOut">−</button><span id="zoom">100%</span><button id="zIn">+</button></span><button id="zFit">Fit</button><span class="seg"><button data-map class="on">Map</button><button data-list>List</button></span></span></div>
 </header>
 
 <div id="canvas"><div id="tilt">
@@ -1099,6 +1099,44 @@ addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; mo
 document.addEventListener("pointerleave", () => { mouse.on = false; mouse.overProj = null; });
 const TH = { near: new Set(), text: null, until: 0, next: 0, last: -1, hoverAt: 0, hoverShown: 0, count: 0, MAX: 999 };
 const pick = (arr) => { let k; do k = Math.floor(Math.random()*arr.length); while (arr.length > 1 && k === TH.last); TH.last = k; return arr[k]; };
+/* ── sound: little bells, off until the visitor turns it on ─────────────────────
+   all made live in the browser (Web Audio), no sound files. Walking rings a tiny bell
+   every few steps, tuned to a pentatonic scale so it never sounds wrong; opening a work
+   rings a fuller bell, her speech a soft two-note chime. */
+const SND = (() => {
+  let ctx = null, out = null, on = false, lastStep = 0, lastT = 0;
+  const NOTES = [0, 2, 4, 7, 9, 12, 14, 16];                 // major pentatonic, two octaves
+  const hz = (base, k) => base*Math.pow(2, k/12);
+  function init(){
+    if (ctx) return; ctx = new (window.AudioContext || window.webkitAudioContext)();
+    out = ctx.createGain(); out.gain.value = .55;
+    const dl = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain(), lp = ctx.createBiquadFilter();   // a small airy echo
+    dl.delayTime.value = .19; fb.gain.value = .32; wet.gain.value = .28; lp.type = "lowpass"; lp.frequency.value = 3800;
+    out.connect(ctx.destination); out.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(ctx.destination);
+  }
+  function bell(f, vol, len, when = 0){                          // a bell = a few slightly out-of-tune partials that die away
+    if (!on || !ctx) return; const t = ctx.currentTime + when;
+    [[1, 1], [2.76, .45], [5.4, .22], [8.93, .1]].forEach(([m, a]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = f*m;
+      const d = len/(1 + m*.35);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol*a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05);
+    });
+  }
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  const btn = document.getElementById("snd");
+  function set(v){ on = v; if (on){ init(); ctx.resume(); } btn.textContent = on ? "Sound on" : "Sound off"; btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on); try { localStorage.setItem("mard-sound", on ? "1" : "0"); } catch (e) {} }
+  btn.addEventListener("click", e => { e.stopPropagation(); set(!on); if (on){ bell(hz(880, 4), .16, 1.4); bell(hz(880, 9), .12, 1.6, .12); } });
+  return {
+    walk(dist, now){ if (!on) return;                             // one tiny ring every ~85 world px walked
+      if (dist < lastStep){ lastStep = dist; return; }
+      if (dist - lastStep > 85 && now - lastT > 170){ lastStep = dist; lastT = now; bell(hz(1320, pick(NOTES)), .045 + Math.random()*.02, .55); } },
+    open(){ bell(hz(523.25, 0), .2, 2.6); bell(hz(523.25, 7), .12, 2.4, .06); bell(hz(523.25, 16), .07, 2, .12); },
+    close(){ bell(hz(523.25, 12), .1, 1.4); bell(hz(523.25, 7), .08, 1.6, .09); },
+    speak(){ const k = pick([0, 2, 4]); bell(hz(1046.5, k), .06, .9); bell(hz(1046.5, k + 5), .05, 1, .11); },
+    tick(){ bell(hz(1760, pick(NOTES)), .05, .5); }
+  };
+})();
 function think(now, state){
   if (state === "sleep") return "z z z";
   if (state === "walk"){ TH.text = null; TH.next = Math.max(TH.next, now + 1800); return null; }
@@ -1327,7 +1365,8 @@ function frame(now){
   const thought = introDone && !overlay && !hint && !hello && !F.entering && !F.easing && (now > 60000 || hasWalked || mouse.overProj || (TH.text && now < TH.until)) ? think(now, state) : null;
   const zoomed = !overlay && introDone && !F.entering && (hello || hint || thought || cam.s >= fitS*1.35);
   const txt = hello ? TOUR[Math.min(TOUR.length - 1, F.tourI)] : hint ? (needOpen && !needWalk && (!needLook || Math.floor(now/5000) % 2) ? (TOUCH ? "Tap a work to open it" : "Click a work to open it") : lookTurn ? (LOOK.swiped ? (TOUCH ? "Pinch to zoom out" : "Pinch to zoom out and see more") : TOUCH ? "Drag or pinch to look around" : "Swipe to move, pinch to zoom out") : TOUCH ? "Tap anywhere to walk me" : "Click anywhere to walk me") : thought || "";
-  if (txt && bubble.textContent !== txt) bubble.textContent = txt;
+  if (txt && bubble.textContent !== txt){ bubble.textContent = txt; if (txt !== "z z z") SND.speak(); }
+  SND.walk(F.dist, now);
   bubble.classList.toggle("think", !!thought);
   bubble.classList.toggle("on", !!zoomed && !!txt);
   if (zoomed){ const hx = F.x + FS*(F.anim === "lie" ? 54 : F.anim === "sit" ? 4 : 20), hy = F.y - FS*(F.anim === "lie" ? 72 : F.anim === "sit" ? 84 : 126);   // just off the top-right of her cap, wherever her head is
@@ -1536,6 +1575,7 @@ function flyCard(src, from, to, delay, ms, dir){
 let OPENED = false, WALKS = 0;
 const LOCK = () => !introDone || F.entering || F.tour || F.easing;   // nothing until she has finished speaking
 async function openProject(i, el){
+  SND.open();
   OPENED = true;
   if (busy) return; busy = true;
   closeList(); current = i; overlay = true; bubble.classList.remove("on");
@@ -1575,7 +1615,7 @@ async function openProject(i, el){
   busy = false;
 }
 async function closeView(){
-  if (!view.classList.contains("open") || busy) return; busy = true;
+  if (!view.classList.contains("open") || busy) return; busy = true; SND.close();
   view.querySelectorAll("video").forEach(v => v.pause()); if (vidObs) vidObs.disconnect(); setHash("");
   const runs = [];
   flights.forEach((f, n) => {                               // every image flies back to where it came from
@@ -1659,7 +1699,7 @@ const rows = list => list.map(p => `<button class="row" data-i="${P.indexOf(p)}"
 $("#listRows").innerHTML = `<h2>Event design</h2>${rows(P.filter(p=>p.cats[0]==="Event Design"))}<h2>Branding, illustration &amp; direction</h2>${rows(P.filter(p=>p.cats[0]!=="Event Design"))}`;
 $("#listRows").addEventListener("click", e => { const r = e.target.closest(".row"); if(!r) return; const i = +r.dataset.i; closeList(); const el = document.querySelector(`.proj[data-i="${i}"]`); openProject(i, el); });
 const setSeg = list => document.querySelectorAll(".seg").forEach(g => { g.querySelector("[data-map]").classList.toggle("on", !list); g.querySelector("[data-list]").classList.toggle("on", list); });
-function openList(){ closeView(); $("#list").classList.add("open"); overlay = true; setSeg(true); }
+function openList(){ SND.tick(); closeView(); $("#list").classList.add("open"); overlay = true; setSeg(true); }
 function closeList(){ if (!$("#list").classList.contains("open")) return; $("#list").classList.remove("open"); overlay = view.classList.contains("open"); setSeg(false); $("#lprev").classList.remove("on"); }
 document.querySelectorAll("[data-map]").forEach(b => b.addEventListener("click", closeList));
 /* hovering a row shows a preview that follows the cursor */
@@ -1689,7 +1729,7 @@ if (matchMedia("(hover:hover)").matches){
 document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".chips button").forEach(x => x.classList.toggle("on", x === b));
   if (b.dataset.f) document.body.dataset.f = b.dataset.f; else delete document.body.dataset.f;
-  const fb = document.querySelector(".fbtn"); fb.firstChild.textContent = b.textContent + " ";
+  SND.tick(); const fb = document.querySelector(".fbtn"); fb.firstChild.textContent = b.textContent + " ";
   fb.parentNode.classList.remove("open"); fb.setAttribute("aria-expanded", "false");
 }));
 document.querySelector(".fbtn").addEventListener("click", e => { const h = e.currentTarget.parentNode; h.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", h.classList.contains("open")); });
