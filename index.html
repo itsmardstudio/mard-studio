@@ -1168,6 +1168,14 @@ const SND = (() => {
     o.connect(g); if (pan && ctx.createStereoPanner){ const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out);
     o.start(t); o.stop(t + dur + .05);
   }
+  function plop(f = 480, vol = .14, when = 0){                  // "plop": a tiny rounded pop, ~60 ms, blooming from f up an octave (like a key landing on water)
+    if (!on || !ctx) return; const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f*2, t + .045);
+    o2.frequency.setValueAtTime(f*1.5, t); o2.frequency.exponentialRampToValueAtTime(f*3, t + .04);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .062);
+    g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(vol*.25, t + .003); g2.gain.exponentialRampToValueAtTime(.0001, t + .035);
+    o.connect(g); g.connect(out); o2.connect(g2); g2.connect(out); o.start(t); o2.start(t); o.stop(t + .08); o2.stop(t + .06);
+  }
   const SC = [0, 3, 5, 7, 10, 12]; let stepK = 0;
   return {
     walk(dist, now){ if (!on) return;                             // a soft line of drops as she walks
@@ -1184,9 +1192,16 @@ const SND = (() => {
         drop(base*m*.82, base*m*(last ? .9 : 1.25), last ? .11 : .055, (.065 + Math.random()*.02), w, pos.pan);   // the last one dips, like the end of a sentence
         w += .062 + Math.random()*.035 + (Math.random() < .12 ? .07 : 0);   // now and then a tiny pause between words
       } },
-    tick(){ drop(1500, 2200, .05, .08); },
+    tick(){ plop(560, .12); },
     hover(){ drop(1800, 2600, .05, .06); },                       // a tiny high drop
-    tap(){ drop(500, 900, .09, .13); },
+    tap(){ plop(480, .15); },
+    zoom(){                                                       // the intro pulls back: one slow, deep drop sinking away, and ripples spreading out to the sides
+      if (!on || !ctx || ctx.state !== "running") return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(260, t + 1.5);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .35); g.gain.exponentialRampToValueAtTime(.0001, t + 1.8);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.9);
+      [[.15, -.5, 0], [.4, .55, 3], [.7, -.7, 5], [1.0, .7, 7], [1.3, -.3, 10]].forEach(([w, p, k], i) => drop(700*Math.pow(2, k/12), 1000*Math.pow(2, k/12), .08, .07*(1 - i*.14), w, p));
+    },
     hello(){ drop(700, 1400, .12, .14); drop(900, 1800, .15, .14, .12); }
   };
 })();
@@ -1461,7 +1476,7 @@ const TOUR_MS = 1800, TOUR = ["Hi, I’m Lilit.", TOUCH ? "Tap anywhere to walk 
 function nextLine(){ if (!F.tour) return; F.tourI++; F.tourT = performance.now(); if (F.tourI >= TOUR.length) endTour(); }
 addEventListener("pointerdown", () => { if (F.tour && performance.now() - F.tourT > 250) nextLine(); });   // a click skips to the next line
 addEventListener("keydown", () => { if (F.tour && performance.now() - F.tourT > 250) nextLine(); });
-function endTour(){ if (!F.tour) return; F.tour = false; F.toured = performance.now(); F.easing = true; flyTo(homeView(), 1800, () => { F.easing = false; document.body.classList.remove("locked"); teachLook(); }); }
+function endTour(){ if (!F.tour) return; F.tour = false; F.toured = performance.now(); F.easing = true; SND.zoom(); flyTo(homeView(), 1800, () => { F.easing = false; document.body.classList.remove("locked"); teachLook(); }); }
 function enterWalk(h){                                       // she is already standing in the middle: the intro opens on her wave
   F.x = CX; F.y = CY; F.a = Math.PI/2; F.queue = []; F.fast = false; F.wander = false; F.entering = true; F.dir = "down"; F.dkey = "down";   // she starts in the middle, straight into the wave
 }
