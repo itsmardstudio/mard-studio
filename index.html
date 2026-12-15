@@ -1123,6 +1123,17 @@ const SND = (() => {
       o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05);
     });
   }
+  let noise = null;
+  function glint(f, vol){                                        // a glassy ~30 ms tick around 2.3 kHz with a faint airy edge
+    if (!on || !ctx) return; const t = ctx.currentTime;
+    [[1, 1], [2.76, .3]].forEach(([m, a]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f*m;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol*a, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + .032/m**.3);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + .06); });
+    if (!noise){ noise = ctx.createBuffer(1, ctx.sampleRate*.05, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; }
+    const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = noise; bp.type = "highpass"; bp.frequency.value = 6000;
+    g.gain.setValueAtTime(vol*.18, t); g.gain.exponentialRampToValueAtTime(.0001, t + .018);
+    n.connect(bp); bp.connect(g); g.connect(out); n.start(t); n.stop(t + .03);
+  }
   const pick = a => a[Math.floor(Math.random()*a.length)];
   const btn = document.getElementById("snd");
   function set(v){ on = v; if (on){ init(); ctx.resume(); } btn.textContent = on ? "Sound on" : "Sound off"; btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on); try { localStorage.setItem("mard-sound", on ? "1" : "0"); } catch (e) {} }
@@ -1130,12 +1141,12 @@ const SND = (() => {
   return {
     walk(dist, now){ if (!on) return;                             // one tiny ring every ~85 world px walked
       if (dist < lastStep){ lastStep = dist; return; }
-      if (dist - lastStep > 85 && now - lastT > 170){ lastStep = dist; lastT = now; bell(hz(1568, pick(NOTES)), .03 + Math.random()*.012, .22); } },
+      if (dist - lastStep > 85 && now - lastT > 170){ lastStep = dist; lastT = now; glint(2300*Math.pow(2, (pick(NOTES) - 7)/12), .07 + Math.random()*.03); } },   // each step: a glint, pitched a little up or down
     open(){ bell(hz(1046.5, 0), .13, .7); bell(hz(1046.5, 7), .08, .6, .05); },
     close(){ bell(hz(1046.5, 7), .08, .45); bell(hz(1046.5, 0), .06, .5, .05); },
     speak(){ const k = pick([0, 2, 4]); bell(hz(2093, k), .035, .3); bell(hz(2093, k + 5), .03, .35, .07); },
-    tick(){ bell(hz(2637, pick(NOTES)), .035, .14); },
-    hover(){ bell(hz(3136, pick(NOTES)), .018, .07); },     // a glassy tick when the pointer lands on a work
+    tick(){ glint(2580, .08); },
+    hover(){ glint(2300, .06); },     // a glassy tick when the pointer lands on a work
     tap(){ bell(hz(1318.5, pick([0, 5, 7])), .04, .12); }      // a small tap when you click the map
   };
 })();
