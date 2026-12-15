@@ -147,6 +147,7 @@ body[data-f] .proj.ghost{opacity:.18!important} .proj.ghost{pointer-events:none!
 #bubble.on{opacity:1}
 @media (max-width:760px){ #bubble{font-size:17px;padding:8px 16px 9px;white-space:normal} #bubble::before{border-radius:5px 5px 5px 0} }
 #bubble.think{color:#fff}
+#snd{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px !important}   /* just the speaker icon */
 
 /* ===== Chrome ===== */
 .corner{position:fixed;width:26vw;height:26vh;pointer-events:none;z-index:8;background:rgba(255,255,255,.6)}
@@ -368,7 +369,7 @@ form.contact .note{min-height:1.2em;font-size:13px}
   <div class="reveal hide-m"></div>
   <div class="reveal r"><button data-open="about">About</button>&nbsp;&nbsp;&nbsp;&nbsp;<button data-open="contact">Contact</button></div>
   <div class="reveal hrow"><button class="fbtn" type="button" aria-expanded="false">All <i>▾</i></button><span class="chips"><button data-f="" class="on">All</button><button data-f="Branding">Branding</button><button data-f="Illustration">Illustration</button><button data-f="Creative-Direction">Creative Direction</button><button data-f="Event-Design">Event Design</button><button data-f="Photo-Video">Photo &amp; Video</button></span>
-    <span class="rt"><button id="snd" type="button" aria-pressed="false">Sound off</button><span style="display:none"><button id="zOut">−</button><span id="zoom">100%</span><button id="zIn">+</button></span><button id="zFit">Fit</button><span class="seg"><button data-map class="on">Map</button><button data-list>List</button></span></span></div>
+    <span class="rt"><button id="snd" type="button" aria-pressed="false" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><span style="display:none"><button id="zOut">−</button><span id="zoom">100%</span><button id="zIn">+</button></span><button id="zFit">Fit</button><span class="seg"><button data-map class="on">Map</button><button data-list>List</button></span></span></div>
 </header>
 
 <div id="canvas"><div id="tilt">
@@ -1136,7 +1137,16 @@ const SND = (() => {
   }
   const pick = a => a[Math.floor(Math.random()*a.length)];
   const btn = document.getElementById("snd");
-  function set(v){ on = v; if (on){ init(); ctx.resume(); } btn.textContent = on ? "Sound on" : "Sound off"; btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on); try { localStorage.setItem("mard-sound", on ? "1" : "0"); } catch (e) {} }
+  const ICON_ON = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>`, ICON_OFF = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>`;
+  let keep = null;
+  function unlockIOS(){                                          // iPhones mute web sound when the side switch is on silent: a silent looping <audio> + audioSession "playback" lets it through
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    if (!keep){ keep = new Audio("data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=="); keep.loop = true; keep.setAttribute("playsinline", ""); }
+    keep.play().catch(() => {});
+    if (ctx){ const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0); }
+  }
+  addEventListener("pointerdown", () => { if (on && ctx && ctx.state !== "running") ctx.resume(); }, true);
+  function set(v){ on = v; if (on){ init(); unlockIOS(); ctx.resume(); } else if (keep) keep.pause(); btn.innerHTML = on ? ICON_ON : ICON_OFF; btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on); try { localStorage.setItem("mard-sound", on ? "1" : "0"); } catch (e) {} }
   btn.addEventListener("click", e => { e.stopPropagation(); set(!on); if (on) setTimeout(() => SND.hello(), 30); });
   function drop(f0, f1, dur, vol, when = 0){                    // a water drop: a round sine whose pitch slides from f0 to f1
     if (!on || !ctx) return; const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
