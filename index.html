@@ -1113,7 +1113,8 @@ const SND = (() => {
     out = ctx.createGain(); out.gain.value = .55;
     const dl = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain(), lp = ctx.createBiquadFilter();   // a small airy echo
     dl.delayTime.value = .11; fb.gain.value = .18; wet.gain.value = .1;   // just a hint of room, the sounds stay crisp lp.type = "lowpass"; lp.frequency.value = 3800;
-    out.connect(ctx.destination); out.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(ctx.destination);
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -14; lim.knee.value = 8; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .15; lim.connect(ctx.destination);   // a soft ceiling: never harsh in headphones
+    out.connect(lim); out.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(lim);
   }
   function bell(f, vol, len, when = 0){                          // a bell = a few slightly out-of-tune partials that die away
     if (!on || !ctx) return; const t = ctx.currentTime + when;
@@ -1156,7 +1157,7 @@ const SND = (() => {
   function where(){                                             // how close she is to the middle of the screen (0 far … 1 centre), and left/right
     const sx = F.x*cam.s + cam.x, sy = F.y*cam.s + cam.y, d = Math.hypot(sx - innerWidth/2, sy - innerHeight/2), R = Math.hypot(innerWidth, innerHeight)/2;
     const near = Math.max(0, Math.min(1, 1 - d/(R*1.5)));
-    return { gain: .1 + .9*Math.pow(near, 1.6), pan: Math.max(-1, Math.min(1, (sx - innerWidth/2)/(innerWidth/2)))*.6 };
+    return { gain: .5 + .5*Math.pow(near, 1.3), pan: Math.max(-1, Math.min(1, (sx - innerWidth/2)/(innerWidth/2)))*.6 };
   }
   function drop(f0, f1, dur, vol, when = 0, pan = 0){           // a water drop: a round sine whose pitch slides from f0 to f1
     if (!on || !ctx) return; const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
@@ -1169,7 +1170,7 @@ const SND = (() => {
   return {
     walk(dist, now){ if (!on) return;                             // a soft line of drops as she walks
       if (dist < lastStep){ lastStep = dist; return; }
-      if (dist - lastStep > 85 && now - lastT > 170){ lastStep = dist; lastT = now; const k = SC[(stepK++ + Math.floor(Math.random()*3)) % SC.length], m = Math.pow(2, k/12); const w = where(); drop(900*m, 1300*m, .07, .09*w.gain, 0, w.pan); } },   // far away she's barely audible, and grows louder as she comes closer
+      if (dist - lastStep > 85 && now - lastT > 170){ lastStep = dist; lastT = now; const k = SC[(stepK++ + Math.floor(Math.random()*3)) % SC.length], m = Math.pow(2, k/12); const w = where(); drop(900*m, 1300*m, .07, .1*w.gain, 0, w.pan); } },   // far away she's barely audible, and grows louder as she comes closer
     open(){ drop(300, 700, .35, .22); },                          // one deep drop
     close(){ drop(700, 360, .25, .14); },                         // …and back down
     speak(txt = ""){                                               // she "talks" in droplets: one little drop per syllable, like a voice
@@ -1177,7 +1178,7 @@ const SND = (() => {
       const base = 1100*Math.pow(2, (Math.random()*4 - 2)/12), pos = where(); let w = 0;
       for (let k = 0; k < syl; k++){
         const m = Math.pow(2, SC[Math.floor(Math.random()*4)]/12), last = k === syl - 1;
-        drop(base*m*.82, base*m*(last ? .9 : 1.25), last ? .11 : .055, (.065 + Math.random()*.02)*Math.max(.35, pos.gain), w, pos.pan);   // the last one dips, like the end of a sentence
+        drop(base*m*.82, base*m*(last ? .9 : 1.25), last ? .11 : .055, (.065 + Math.random()*.02), w, pos.pan);   // the last one dips, like the end of a sentence
         w += .062 + Math.random()*.035 + (Math.random() < .12 ? .07 : 0);   // now and then a tiny pause between words
       } },
     tick(){ drop(1500, 2200, .05, .08); },
