@@ -1099,7 +1099,7 @@ addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; mo
 document.addEventListener("pointerleave", () => { mouse.on = false; mouse.overProj = null; });
 const TH = { near: new Set(), text: null, until: 0, next: 0, last: -1, hoverAt: 0, hoverShown: 0, count: 0, MAX: 999 };
 const pick = (arr) => { let k; do k = Math.floor(Math.random()*arr.length); while (arr.length > 1 && k === TH.last); TH.last = k; return arr[k]; };
-/* ── sound: little bells, off until the visitor turns it on ─────────────────────
+/* ── sound: little water drops, off until the visitor turns it on ──────────────
    all made live in the browser (Web Audio), no sound files. Walking rings a tiny bell
    every few steps, tuned to a pentatonic scale so it never sounds wrong; opening a work
    rings a fuller bell, her speech a soft two-note chime. */
@@ -1137,17 +1137,32 @@ const SND = (() => {
   const pick = a => a[Math.floor(Math.random()*a.length)];
   const btn = document.getElementById("snd");
   function set(v){ on = v; if (on){ init(); ctx.resume(); } btn.textContent = on ? "Sound on" : "Sound off"; btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on); try { localStorage.setItem("mard-sound", on ? "1" : "0"); } catch (e) {} }
-  btn.addEventListener("click", e => { e.stopPropagation(); set(!on); if (on){ bell(hz(1760, 4), .08, .35); bell(hz(1760, 9), .07, .4, .07); } });
+  btn.addEventListener("click", e => { e.stopPropagation(); set(!on); if (on) setTimeout(() => SND.hello(), 30); });
+  function drop(f0, f1, dur, vol, when = 0){                    // a water drop: a round sine whose pitch slides from f0 to f1
+    if (!on || !ctx) return; const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(f0, t); o.frequency.setTargetAtTime(f1, t, .025);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + dur*.6);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .05);
+  }
+  const SC = [0, 3, 5, 7, 10, 12]; let stepK = 0;
   return {
-    walk(dist, now){ if (!on) return;                             // one tiny ring every ~85 world px walked
+    walk(dist, now){ if (!on) return;                             // a soft line of drops as she walks
       if (dist < lastStep){ lastStep = dist; return; }
-      if (dist - lastStep > 85 && now - lastT > 170){ lastStep = dist; lastT = now; glint(2300*Math.pow(2, (pick(NOTES) - 7)/12), .07 + Math.random()*.03); } },   // each step: a glint, pitched a little up or down
-    open(){ bell(hz(1046.5, 0), .13, .7); bell(hz(1046.5, 7), .08, .6, .05); },
-    close(){ bell(hz(1046.5, 7), .08, .45); bell(hz(1046.5, 0), .06, .5, .05); },
-    speak(){ const k = pick([0, 2, 4]); bell(hz(2093, k), .035, .3); bell(hz(2093, k + 5), .03, .35, .07); },
-    tick(){ glint(2580, .08); },
-    hover(){ glint(2300, .06); },     // a glassy tick when the pointer lands on a work
-    tap(){ bell(hz(1318.5, pick([0, 5, 7])), .04, .12); }      // a small tap when you click the map
+      if (dist - lastStep > 85 && now - lastT > 170){ lastStep = dist; lastT = now; const k = SC[(stepK++ + Math.floor(Math.random()*3)) % SC.length], m = Math.pow(2, k/12); drop(900*m, 1300*m, .07, .09); } },
+    open(){ drop(300, 700, .35, .22); },                          // one deep drop
+    close(){ drop(700, 360, .25, .14); },                         // …and back down
+    speak(txt = ""){                                               // she "talks" in droplets: one little drop per syllable, like a voice
+      const syl = Math.max(3, Math.min(14, Math.round((txt.match(/[aeiouyաեէըիոօւ]+/gi) || []).length*.9) || txt.length/4));
+      const base = 1100*Math.pow(2, (Math.random()*4 - 2)/12); let w = 0;
+      for (let k = 0; k < syl; k++){
+        const m = Math.pow(2, SC[Math.floor(Math.random()*4)]/12), last = k === syl - 1;
+        drop(base*m*.82, base*m*(last ? .9 : 1.25), last ? .11 : .055, .065 + Math.random()*.02, w);   // the last one dips, like the end of a sentence
+        w += .062 + Math.random()*.035 + (Math.random() < .12 ? .07 : 0);   // now and then a tiny pause between words
+      } },
+    tick(){ drop(1500, 2200, .05, .08); },
+    hover(){ drop(1800, 2600, .05, .06); },                       // a tiny high drop
+    tap(){ drop(500, 900, .09, .13); },
+    hello(){ drop(700, 1400, .12, .14); drop(900, 1800, .15, .14, .12); }
   };
 })();
 function think(now, state){
@@ -1378,7 +1393,7 @@ function frame(now){
   const thought = introDone && !overlay && !hint && !hello && !F.entering && !F.easing && (now > 60000 || hasWalked || mouse.overProj || (TH.text && now < TH.until)) ? think(now, state) : null;
   const zoomed = !overlay && introDone && !F.entering && (hello || hint || thought || cam.s >= fitS*1.35);
   const txt = hello ? TOUR[Math.min(TOUR.length - 1, F.tourI)] : hint ? (needOpen && !needWalk && (!needLook || Math.floor(now/5000) % 2) ? (TOUCH ? "Tap a work to open it" : "Click a work to open it") : lookTurn ? (LOOK.swiped ? (TOUCH ? "Pinch to zoom out" : "Pinch to zoom out and see more") : TOUCH ? "Drag or pinch to look around" : "Swipe to move, pinch to zoom out") : TOUCH ? "Tap anywhere to walk me" : "Click anywhere to walk me") : thought || "";
-  if (txt && bubble.textContent !== txt){ bubble.textContent = txt; if (txt !== "z z z") SND.speak(); }
+  if (txt && bubble.textContent !== txt){ bubble.textContent = txt; if (txt !== "z z z") SND.speak(txt); }
   SND.walk(F.dist, now);
   bubble.classList.toggle("think", !!thought);
   bubble.classList.toggle("on", !!zoomed && !!txt);
