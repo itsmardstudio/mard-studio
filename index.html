@@ -1149,8 +1149,10 @@ const SND = (() => {
   // sound starts ON (unless the visitor turned it off before); browsers only allow it after the first tap/click/key, so it wakes up then
   try { on = localStorage.getItem("mard-sound") !== "0"; } catch (e) { on = true; }
   btn.innerHTML = on ? ICON_ON : ICON_OFF; btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on);
+  let pending = null;
   const wake = e => { if (!on || (e && e.target && e.target.closest && e.target.closest("#snd"))) return;
-    init(); unlockIOS(); if (ctx.state !== "running") ctx.resume(); };
+    init(); unlockIOS(); if (ctx.state !== "running") ctx.resume();
+    if (pending && performance.now() - pending.t < 6000 && bubble.classList.contains("on")){ const p = pending; pending = null; setTimeout(() => SND.speak(p.txt), 80); } else pending = null; };
   ["pointerdown", "touchend", "keydown"].forEach(ev => addEventListener(ev, wake, true));
   function set(v){ on = v; if (on){ init(); unlockIOS(); ctx.resume(); } else if (keep) keep.pause(); btn.innerHTML = on ? ICON_ON : ICON_OFF; btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on); try { localStorage.setItem("mard-sound", on ? "1" : "0"); } catch (e) {} }
   btn.addEventListener("click", e => { e.stopPropagation(); set(!on); if (on) setTimeout(() => SND.hello(), 30); });
@@ -1174,6 +1176,7 @@ const SND = (() => {
     open(){ drop(300, 700, .35, .22); },                          // one deep drop
     close(){ drop(700, 360, .25, .14); },                         // …and back down
     speak(txt = ""){                                               // she "talks" in droplets: one little drop per syllable, like a voice
+      if (on && (!ctx || ctx.state !== "running")){ pending = { txt, t: performance.now() }; return; }   // sound not unlocked yet: say it as soon as the visitor first touches the page
       const syl = Math.max(3, Math.min(14, Math.round((txt.match(/[aeiouyաեէըիոօւ]+/gi) || []).length*.9) || txt.length/4));
       const base = 1100*Math.pow(2, (Math.random()*4 - 2)/12), pos = where(); let w = 0;
       for (let k = 0; k < syl; k++){
