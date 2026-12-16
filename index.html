@@ -409,6 +409,7 @@ form.contact .note{min-height:1.2em;font-size:13px}
 
 <script>
 const EMAIL = "its.mard.studio@gmail.com";
+const W3F_KEY = "c520fe27-0e45-4168-bf46-4b528ff9b6b3";   // Web3Forms access key (public by design): messages go to its.mard.studio@gmail.com
 const A = (slug, f) => `assets/${slug}/${f}.jpg`;
 const gal = (slug, n) => Array.from({length:n}, (_,i) => A(slug, String(i+1).padStart(2,"0")));
 const $ = s => document.querySelector(s);
@@ -1748,16 +1749,16 @@ const openContact = () => openText("Contact", st => `
   ${st(`<div class="row2"><span>Business</span><div><a class="big" href="mailto:${EMAIL}">${EMAIL}</a></div></div>`)}
   ${st(`<div class="row2"><span>Social</span><div class="links"><a href="https://www.instagram.com/lilitmardanian/" target="_blank" rel="noopener">Instagram ↗</a><a href="https://www.linkedin.com/in/lilit-mardanyan-438687136/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://www.behance.net/lilartulilartu" target="_blank" rel="noopener">Behance ↗</a></div></div>`)}
   ${st(`<div class="row2"><span>Get in touch</span><form class="contact" onsubmit="sendForm(event)"><input name="name" placeholder="Name" required><input name="email" type="email" placeholder="Email" required><input name="event" placeholder="What are you working on? (event, album, brand…)"><textarea name="message" placeholder="Message" required></textarea><button type="submit">Send</button><p class="note g"></p></form></div>`)}`);
-/* the form sends straight to the inbox (FormSubmit); if that fails, it falls back to the visitor's email app */
+/* the form sends straight to the inbox (Web3Forms); if that fails, it offers the visitor's email app or a copy of the address */
 async function sendForm(e){
   e.preventDefault(); const form = e.target, f = new FormData(form), btn = form.querySelector("button"), note = form.querySelector(".note");
   const body = `${f.get("message")}\n\n— ${f.get("name")} (${f.get("email")})\nProject: ${f.get("event")||"-"}`;
   btn.disabled = true; btn.textContent = "Sending…"; note.textContent = "";
-  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 45000);   // FormSubmit can be slow (often 10–20 s): wait patiently, give up only after 45 s
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 30000);   // never hang: give up after 30 s
   const slow = setTimeout(() => { btn.textContent = "Still sending…"; note.textContent = "This can take a few seconds."; }, 6000);
   try {
-    const r = await fetch("https://formsubmit.co/ajax/" + EMAIL, { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ name: f.get("name"), email: f.get("email"), project: f.get("event") || "-", message: f.get("message"), _subject: "Website enquiry — " + f.get("name"), _replyto: f.get("email"), _template: "table", _captcha: "false" }) });
+    const r = await fetch("https://api.web3forms.com/submit", { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ access_key: W3F_KEY, subject: "Website enquiry — " + f.get("name"), from_name: "mard.studio", name: f.get("name"), email: f.get("email"), replyto: f.get("email"), project: f.get("event") || "-", message: f.get("message"), botcheck: "" }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || "not sent");   // only an explicit refusal counts as failed
     form.reset(); btn.textContent = "Sent ✓"; note.textContent = "Thank you, your message is in my inbox. I’ll reply soon.";
@@ -1766,7 +1767,7 @@ async function sendForm(e){
     btn.disabled = false; btn.textContent = "Send";
     const mail = `mailto:${EMAIL}?subject=${encodeURIComponent("Website enquiry — " + f.get("name"))}&body=${encodeURIComponent(body)}`;
     note.innerHTML = `It didn’t send from here. <a href="${mail}">Open it in your email app</a> or <a href="#" class="cp">copy my email</a> (${EMAIL}).`;
-    console.warn("contact form:", err && err.name === "AbortError" ? "no answer from FormSubmit in 45 s" : (err && err.message));   // the reason, for debugging
+    console.warn("contact form:", err && err.name === "AbortError" ? "no answer from Web3Forms in 30 s" : (err && err.message));   // the reason, for debugging
     note.querySelector(".cp").addEventListener("click", ev => { ev.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(EMAIL); ev.target.textContent = "copied ✓"; });
   } finally { clearTimeout(timer); clearTimeout(slow); }
 }
