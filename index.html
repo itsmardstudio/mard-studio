@@ -864,12 +864,13 @@ function teachLook(){
 }
 /* ---- input ---- */
 canvas.addEventListener("wheel", e => {
-  e.preventDefault(); if (LOCK()) return;
+  e.preventDefault(); if (LOCK()) return; camMoveT = performance.now();
   if (e.ctrlKey || e.metaKey){ zoomAt(Math.exp(-e.deltaY*.006), e.clientX, e.clientY); looked(); }
   else if (e.deltaMode === 1){ zoomAt(Math.exp(-e.deltaY*.08), e.clientX, e.clientY); looked(); }
   else { tgt.x -= e.deltaX; tgt.y -= e.deltaY; flying = null; panT = performance.now(); LOOK.acc += Math.abs(e.deltaX) + Math.abs(e.deltaY); if (LOOK.acc > 60) swiped(); }
 }, {passive:false});
 
+let camMoveT = 0;   // last time the visitor moved or zoomed the map (the speech bubble hides meanwhile)
 const ptrs = new Map(); let moved = 0, pinch = null, vel = {x:0,y:0}, lastMove = 0;
 canvas.addEventListener("pointerdown", e => {
   if (LOCK()) return;
@@ -882,7 +883,7 @@ canvas.addEventListener("pointermove", e => {
   const prev = ptrs.get(e.pointerId), cur = {x:e.clientX, y:e.clientY}; ptrs.set(e.pointerId, cur);
   if (ptrs.size === 1){
     const dx = cur.x-prev.x, dy = cur.y-prev.y; tgt.x += dx; tgt.y += dy;
-    vel = {x: vel.x*.6 + dx*.4, y: vel.y*.6 + dy*.4}; lastMove = performance.now(); moved += Math.abs(dx)+Math.abs(dy);
+    vel = {x: vel.x*.6 + dx*.4, y: vel.y*.6 + dy*.4}; lastMove = performance.now(); moved += Math.abs(dx)+Math.abs(dy); if (moved > 6) camMoveT = lastMove + 350;   // +350: the map keeps gliding a moment after release
   } else if (ptrs.size === 2 && pinch){
     const [a,b] = [...ptrs.values()], d = Math.hypot(a.x-b.x,a.y-b.y);
     zoomAt(d/pinch.d, (a.x+b.x)/2, (a.y+b.y)/2); pinch.d = d; moved += 10; looked();
@@ -1444,12 +1445,16 @@ function frame(now){
   if (txt && bubble.textContent !== txt){ bubble.textContent = txt; if (txt !== "z z z") SND.speak(txt); }
   SND.walk(F.dist, now);
   bubble.classList.toggle("think", !!thought);
-  bubble.classList.toggle("on", !!zoomed && !!txt);
-  if (zoomed){ const hx = F.x + FS*(F.anim === "lie" ? 54 : F.anim === "sit" ? 4 : 20), hy = F.y - FS*(F.anim === "lie" ? 72 : F.anim === "sit" ? 84 : 126);   // just off the top-right of her cap, wherever her head is
+  const moving = (ptrs.size && (moved > 6 || pinch)) || now - camMoveT < 450;   // while the map is dragged, pinched or scrolled the bubble steps away…
+  const hsx = cam.x + F.x*cam.s, hsy = cam.y + (F.y - 126*FS)*cam.s, onScreen = hsx > 0 && hsx < innerWidth && hsy > 0 && hsy < innerHeight;   // …and it never sticks to the screen edge when she's out of view
+  bubble.classList.toggle("on", !!zoomed && !!txt && !moving && onScreen);
+  if (zoomed && !moving && onScreen){ const hx = F.x + FS*(F.anim === "lie" ? 54 : F.anim === "sit" ? 4 : 20), hy = F.y - FS*(F.anim === "lie" ? 72 : F.anim === "sit" ? 84 : 126);   // just off the top-right of her cap, wherever her head is
     const sx = cam.x + hx*cam.s - 6, sy = cam.y + hy*cam.s + 8;   // tail touches her head
     bubble.style.maxWidth = innerWidth > 760 ? "" : `${Math.min(260, innerWidth - 28)}px`;
     const bw = bubble.offsetWidth, bh = bubble.offsetHeight, M = 12;   // keep the whole bubble on screen, even when she's at the edge
-    const flip = sx + 6 + bw > innerWidth - M; bubble.classList.toggle("flip", flip);
+    if (bubble.dataset.for !== txt){ bubble.dataset.for = txt; bubble._flip = sx + 6 + bw > innerWidth - M; }   // left or right is decided once per line: no flipping back and forth
+    else if (bubble._flip ? sx - 6 - bw < M : sx + 6 + bw > innerWidth - M) bubble._flip = !bubble._flip;   // only if the current side truly doesn't fit any more
+    const flip = bubble._flip; bubble.classList.toggle("flip", flip);
     const bx = Math.max(M, Math.min(innerWidth - bw - M, flip ? sx - 6 - bw : sx + 6)), by = Math.max(M + bh, Math.min(innerHeight - M, sy - 28));
     bubble.style.transform = `translate(${bx}px,${by}px) translateY(-100%)`; }
   requestAnimationFrame(frame);
