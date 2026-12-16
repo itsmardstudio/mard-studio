@@ -285,6 +285,7 @@ form.contact button{justify-self:start;background:var(--fg);color:var(--bg);padd
 .hrow .chips,.hrow .seg{gap:6px} .hrow .rt{display:flex;gap:6px;align-items:center}
 .hrow button{border:1px solid #b2b2b5;border-radius:22px;padding:7px 16px;color:#3f3f3f;background:rgba(255,255,255,.94);transition:background .25s,color .25s,border-color .25s}
 .hrow button:hover{color:var(--fg);border-color:var(--g1)}
+.hrow .fbtn:hover,.hrow.open .fbtn{background:var(--red);border-color:var(--red);color:#fff}   /* the selected filter: white on red when you point at it */
 .hrow button.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .hrow button{white-space:nowrap}
 @media (max-width:1360px) and (min-width:761px){ .hrow button{padding:6px 12px;font-size:15px} }
@@ -1439,8 +1440,10 @@ function frame(now){
   bubble.classList.toggle("on", !!zoomed && !!txt);
   if (zoomed){ const hx = F.x + FS*(F.anim === "lie" ? 54 : F.anim === "sit" ? 4 : 20), hy = F.y - FS*(F.anim === "lie" ? 72 : F.anim === "sit" ? 84 : 126);   // just off the top-right of her cap, wherever her head is
     const sx = cam.x + hx*cam.s - 6, sy = cam.y + hy*cam.s + 8;   // tail touches her head
-    bubble.style.maxWidth = innerWidth > 760 ? "" : `${Math.max(150, innerWidth - sx - 14)}px`;
-    bubble.style.transform = `translate(${sx + 6}px,${sy - 28}px) translateY(-100%)`; }
+    bubble.style.maxWidth = innerWidth > 760 ? "" : `${Math.min(260, innerWidth - 28)}px`;
+    const bw = bubble.offsetWidth, bh = bubble.offsetHeight, M = 12;   // keep the whole bubble on screen, even when she's at the edge
+    const bx = Math.max(M, Math.min(innerWidth - bw - M, sx + 6)), by = Math.max(M + bh, Math.min(innerHeight - M, sy - 28));
+    bubble.style.transform = `translate(${bx}px,${by}px) translateY(-100%)`; }
   requestAnimationFrame(frame);
 }
 
