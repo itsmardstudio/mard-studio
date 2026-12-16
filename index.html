@@ -1753,21 +1753,22 @@ async function sendForm(e){
   e.preventDefault(); const form = e.target, f = new FormData(form), btn = form.querySelector("button"), note = form.querySelector(".note");
   const body = `${f.get("message")}\n\n— ${f.get("name")} (${f.get("email")})\nProject: ${f.get("event")||"-"}`;
   btn.disabled = true; btn.textContent = "Sending…"; note.textContent = "";
-  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 12000);   // never hang: give up after 12 s
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 45000);   // FormSubmit can be slow (often 10–20 s): wait patiently, give up only after 45 s
+  const slow = setTimeout(() => { btn.textContent = "Still sending…"; note.textContent = "This can take a few seconds."; }, 6000);
   try {
     const r = await fetch("https://formsubmit.co/ajax/" + EMAIL, { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ name: f.get("name"), email: f.get("email"), project: f.get("event") || "-", message: f.get("message"), _subject: "Website enquiry — " + f.get("name"), _replyto: f.get("email"), _template: "table", _captcha: "false" }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !(j.success === true || j.success === "true")) throw new Error(j.message || "not sent");   // only a real "success" counts as sent
+    if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || "not sent");   // only an explicit refusal counts as failed
     form.reset(); btn.textContent = "Sent ✓"; note.textContent = "Thank you, your message is in my inbox. I’ll reply soon.";
   } catch(err){
     // didn't go through: keep what they wrote, and give them two sure ways to reach me
     btn.disabled = false; btn.textContent = "Send";
     const mail = `mailto:${EMAIL}?subject=${encodeURIComponent("Website enquiry — " + f.get("name"))}&body=${encodeURIComponent(body)}`;
     note.innerHTML = `It didn’t send from here. <a href="${mail}">Open it in your email app</a> or <a href="#" class="cp">copy my email</a> (${EMAIL}).`;
-    console.warn("contact form:", err && err.name === "AbortError" ? "no answer from FormSubmit in 12 s" : (err && err.message));   // the reason, for debugging
+    console.warn("contact form:", err && err.name === "AbortError" ? "no answer from FormSubmit in 45 s" : (err && err.message));   // the reason, for debugging
     note.querySelector(".cp").addEventListener("click", ev => { ev.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(EMAIL); ev.target.textContent = "copied ✓"; });
-  } finally { clearTimeout(timer); }
+  } finally { clearTimeout(timer); clearTimeout(slow); }
 }
 
 /* Index */
