@@ -1760,11 +1760,12 @@ async function sendForm(e){
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !(j.success === true || j.success === "true")) throw new Error(j.message || "not sent");   // only a real "success" counts as sent
     form.reset(); btn.textContent = "Sent ✓"; note.textContent = "Thank you, your message is in my inbox. I’ll reply soon.";
-  } catch(_){
+  } catch(err){
     // didn't go through: keep what they wrote, and give them two sure ways to reach me
     btn.disabled = false; btn.textContent = "Send";
     const mail = `mailto:${EMAIL}?subject=${encodeURIComponent("Website enquiry — " + f.get("name"))}&body=${encodeURIComponent(body)}`;
     note.innerHTML = `It didn’t send from here. <a href="${mail}">Open it in your email app</a> or <a href="#" class="cp">copy my email</a> (${EMAIL}).`;
+    console.warn("contact form:", err && err.name === "AbortError" ? "no answer from FormSubmit in 12 s" : (err && err.message));   // the reason, for debugging
     note.querySelector(".cp").addEventListener("click", ev => { ev.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(EMAIL); ev.target.textContent = "copied ✓"; });
   } finally { clearTimeout(timer); }
 }
