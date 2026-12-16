@@ -1101,7 +1101,7 @@ const mouse = { x: 0, y: 0, on: false, overProj: null };
 addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; if (F.sleeping) lastInput = performance.now();
   const h = e.target.closest && e.target.closest(".proj[data-i]"); if (h !== mouse.overProj){ mouse.overProj = h; if (h){ TH.hoverAt = performance.now(); SND.hover(); } } });
 document.addEventListener("pointerleave", () => { mouse.on = false; mouse.overProj = null; });
-const TH = { near: new Set(), text: null, until: 0, next: 0, last: -1, hoverAt: 0, hoverShown: 0, count: 0, MAX: 999 };
+const TH = { input: 0, near: new Set(), text: null, until: 0, next: 0, last: -1, hoverAt: 0, hoverShown: 0, count: 0, MAX: 999 };
 const pick = (arr) => { let k; do k = Math.floor(Math.random()*arr.length); while (arr.length > 1 && k === TH.last); TH.last = k; return arr[k]; };
 /* ── sound: little water drops, off until the visitor turns it on ──────────────
    all made live in the browser (Web Audio), no sound files. Walking rings a tiny bell
@@ -1179,20 +1179,24 @@ const SND = (() => {
     g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(vol*.25, t + .003); g2.gain.exponentialRampToValueAtTime(.0001, t + .035);
     o.connect(g); g.connect(out); o2.connect(g2); g2.connect(out); o.start(t); o2.start(t); o.stop(t + .08); o2.stop(t + .06);
   }
-  const SC = [0, 3, 5, 7, 10, 12]; let stepK = 0;
+  const SC = [0, 3, 5, 7, 10, 12]; let stepK = 0, said = 0;
+  const calm = now => Math.max(.45, 1 - Math.max(0, now/1000 - 60)/500);   // after the first minute, walking slowly softens (to about half by ~9 min)
   return {
     walk(dist, now){ if (!on) return;                             // a soft line of drops as she walks
       if (dist < lastStep){ lastStep = dist; return; }
-      if (dist - lastStep > 85 && now - lastT > 170){ lastStep = dist; lastT = now; const k = SC[(stepK++ + Math.floor(Math.random()*3)) % SC.length], m = Math.pow(2, k/12); const w = where(); drop(900*m, 1300*m, .07, .1*w.gain, 0, w.pan); } },   // far away she's barely audible, and grows louder as she comes closer
+      const c = calm(now);
+      if (dist - lastStep > 85/c && now - lastT > 170){ lastStep = dist; lastT = now; const k = SC[(stepK++ + Math.floor(Math.random()*3)) % SC.length], m = Math.pow(2, k/12); const w = where(); drop(900*m, 1300*m, .07, .1*w.gain*c, 0, w.pan); } },   // …and the drops come a little further apart   // far away she's barely audible, and grows louder as she comes closer
     open(){ drop(300, 700, .35, .22); },                          // one deep drop
     close(){ drop(700, 360, .25, .14); },                         // …and back down
     speak(txt = ""){                                               // she "talks" in droplets: one little drop per syllable, like a voice
       if (on && (!ctx || ctx.state !== "running")){ pending = { txt, t: performance.now() }; return; }   // sound not unlocked yet: say it as soon as the visitor first touches the page
-      const syl = Math.max(3, Math.min(14, Math.round((txt.match(/[aeiouyաեէըիոօւ]+/gi) || []).length*.9) || txt.length/4));
+      said++;                                                     // the more she has talked, the quieter and shorter her voice: charm first, calm later
+      const cap = said <= 3 ? 5 : Math.max(1, 5 - Math.floor((said - 3)/1.25)), fade = said <= 3 ? 1 : Math.max(.4, 1 - (said - 3)*.1);
+      const syl = Math.max(1, Math.min(cap, Math.round((txt.match(/[aeiouyաեէըիոօւ]+/gi) || []).length*.9) || txt.length/4));
       const base = 1100*Math.pow(2, (Math.random()*4 - 2)/12), pos = where(); let w = 0;
       for (let k = 0; k < syl; k++){
         const m = Math.pow(2, SC[Math.floor(Math.random()*4)]/12), last = k === syl - 1;
-        drop(base*m*.82, base*m*(last ? .9 : 1.25), last ? .11 : .055, (.065 + Math.random()*.02), w, pos.pan);   // the last one dips, like the end of a sentence
+        drop(base*m*.82, base*m*(last ? .9 : 1.25), last ? .11 : .055, (.065 + Math.random()*.02)*fade, w, pos.pan);   // the last one dips, like the end of a sentence
         w += .062 + Math.random()*.035 + (Math.random() < .12 ? .07 : 0);   // now and then a tiny pause between words
       } },
     tick(){ plop(560, .12); },
@@ -1217,10 +1221,11 @@ function think(now, state){
   } else if (mouse.overProj && TH.hoverShown !== TH.hoverAt && now - TH.hoverAt > 700) TH.hoverShown = TH.hoverAt;
   // she stops next to a work → one line about it (once per work)
   if (!TH.text && state !== "walk" && now - F.stillSince > 450){ const i = nearProj(); if (i >= 0 && !TH.near.has(i) && FACTS[P[i].slug]){ TH.near.add(i); TH.text = FACTS[P[i].slug]; TH.until = now + 3800; TH.count++; } }
-  if (TH.text && now > TH.until){ TH.text = null; TH.next = now + 5000 + Math.random()*3000; }
-  if (!TH.text && now > 60000 && TH.count < TH.MAX && now > TH.next && now - F.stillSince > 1500){ TH.text = pick(THOUGHTS); TH.until = now + 4800; TH.count++; }
+  if (TH.text && now > TH.until){ TH.text = null; TH.next = now + 20000 + Math.random()*10000; }   // a thought every 20–30 s, not every few
+  if (!TH.text && now > 60000 && TH.count < TH.MAX && now > TH.next && now - F.stillSince > 1500 && now - TH.input > 5000){ TH.text = pick(THOUGHTS);   /* only when the visitor has been still for a few seconds */ TH.until = now + 4800; TH.count++; }
   return TH.text;
 }
+["pointerdown", "wheel", "keydown"].forEach(ev => addEventListener(ev, () => { TH.input = performance.now(); }, { passive: true, capture: true }));
 function nearProj(){                                         // the work she is standing next to, if any
   const bx = Math.floor(F.x/BW), by = Math.floor(F.y/BH); let best = -1, bd = 170;
   for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) placed.forEach(p => {
