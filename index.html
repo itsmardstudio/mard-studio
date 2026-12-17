@@ -145,7 +145,7 @@ body[data-f] .proj.ghost{opacity:.18!important} .proj.ghost{pointer-events:none!
 #bubble::before{content:"";position:absolute;inset:0;z-index:-1;background:#3f3f3f;border-radius:5px 5px 5px 0}
 #bubble::after{content:"";position:absolute;left:0;top:calc(100% - 1px);width:30px;height:20px;z-index:-1;background:#3f3f3f;clip-path:path("M0 0 H30 C26 0 24 1 21 3 L2 19.4 C1.3 20 0 19.8 0 18.6 Z")}   /* the tail: straight down from the left edge, slanting back up */
 #bubble.on{opacity:1}
-#bubble.flip::before{border-radius:5px 5px 0 5px} #bubble.flip::after{left:auto;right:0;transform:scaleX(-1)}   /* at the right edge: bubble to the left of her head, tail mirrored */
+#bubble::before{border-radius:var(--r,5px 5px 5px 0)} #bubble::after{left:var(--tx,0px)} #bubble.flip::after{transform:scaleX(-1)}   /* the tail always sits right above her head; mirrored when the bubble is on her left */
 @media (max-width:760px){ #bubble{font-size:17px;padding:8px 16px 9px;white-space:normal} #bubble::before{border-radius:5px 5px 5px 0} }
 #bubble.think{color:#fff}
 #snd{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px !important}   /* just the speaker icon */
@@ -1452,10 +1452,14 @@ function frame(now){
     const sx = cam.x + hx*cam.s - 6, sy = cam.y + hy*cam.s + 8;   // tail touches her head
     bubble.style.maxWidth = innerWidth > 760 ? "" : `${Math.min(260, innerWidth - 28)}px`;
     const bw = bubble.offsetWidth, bh = bubble.offsetHeight, M = 12;   // keep the whole bubble on screen, even when she's at the edge
-    if (bubble.dataset.for !== txt){ bubble.dataset.for = txt; bubble._flip = sx + 6 + bw > innerWidth - M; }   // left or right is decided once per line: no flipping back and forth
-    else if (bubble._flip ? sx - 6 - bw < M : sx + 6 + bw > innerWidth - M) bubble._flip = !bubble._flip;   // only if the current side truly doesn't fit any more
+    if (bubble.dataset.for !== txt){ bubble.dataset.for = txt; bubble._flip = sx + 6 + bw > innerWidth - M && sx - 6 - bw >= M - 40; }   // side chosen once per line, never toggled mid-sentence
     const flip = bubble._flip; bubble.classList.toggle("flip", flip);
-    const bx = Math.max(M, Math.min(innerWidth - bw - M, flip ? sx - 6 - bw : sx + 6)), by = Math.max(M + bh, Math.min(innerHeight - M, sy - 28));
+    const bx = Math.max(M, Math.min(innerWidth - bw - M, flip ? sx - 6 - bw : sx + 6));
+    // squeezed by the screen edge? the bubble slides, but its tail stays exactly above her head
+    const tip = Math.max(0, Math.min(bw, flip ? sx - 6 - bx + 30 : sx + 6 - bx)), tl = flip ? Math.max(0, tip - 30) : Math.min(bw - 30, tip);
+    bubble.style.setProperty("--tx", tl + "px");
+    bubble.style.setProperty("--r", flip ? (tl >= bw - 31 ? "5px 5px 0 5px" : "5px") : (tl <= 1 ? "5px 5px 5px 0" : "5px"));
+    const by = Math.max(M + bh, Math.min(innerHeight - M, sy - 28));
     bubble.style.transform = `translate(${bx}px,${by}px) translateY(-100%)`; }
   requestAnimationFrame(frame);
 }
