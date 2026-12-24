@@ -663,6 +663,8 @@ if (LOOSE){
         [use[n], use[m]] = [use[m], use[n]]; if (!clash(n, use[n]) && !clash(m, use[m])) break; [use[n], use[m]] = [use[m], use[n]]; } } }
   { const di = items.findIndex(p => rank(p) === 1), ci = items.findIndex(p => rank(p) === 3);   /* the Dzen cover sits above her, not beside Dale */
     if (di >= 0 && ci >= 0 && use[di] && use[ci] && use[di][1] > use[ci][1]) [use[di], use[ci]] = [use[ci], use[di]]; }
+  [["east-west-residency","arew"]].forEach(([a, b]) => { const ia = items.findIndex(p => P[p.i].slug === a && p.c === 0), ib = items.findIndex(p => P[p.i].slug === b && p.c === 0);   // swapped by hand
+    if (ia >= 0 && ib >= 0 && use[ia] && use[ib]) [use[ia], use[ib]] = [use[ib], use[ia]]; });
   items.forEach((it, n) => { const cell = use[n]; if (!cell) return;   /* a calm grid: every work centred on its cell's anchor point, sizes vary */
     const atHer = Math.abs((cell[0] + .5)*PX - SX) < PX && Math.abs((cell[1] + .5)*PY - SY) < PY;   // the four cells around where she stands: a touch smaller
     const box = Math.min(PX - 100, PY - LABEL - 190)*(atHer ? .8 : 1),   /* one box for every work: fitted whole inside it, never cropped */
