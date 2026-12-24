@@ -1168,8 +1168,9 @@ const SND = (() => {
   let pending = null;
   const wake = e => { if (!on || (e && e.target && e.target.closest && e.target.closest("#snd"))) return;
     init(); unlockIOS(); if (ctx.state !== "running") ctx.resume();
-    if (pending && performance.now() - pending.t < 6000 && bubble.classList.contains("on")){ const p = pending; pending = null; setTimeout(() => SND.speak(p.txt), 80); } else pending = null; };
+    if (pending && performance.now() - pending.t < 9000 && bubble.textContent){ const p = pending; pending = null; setTimeout(() => SND.speak(p.txt), 80); } else pending = null; };
   ["pointerdown", "touchend", "keydown"].forEach(ev => addEventListener(ev, wake, true));
+  if (on){ try { init(); ctx.resume().catch(() => {}); } catch (e) {} }   // try to start at once: Chrome lets sound play without a tap on sites the visitor often comes back to (or has "Sound: allow"); otherwise it waits for the first tap
   function set(v){ on = v; if (on){ init(); unlockIOS(); ctx.resume(); } else if (keep) keep.pause(); btn.innerHTML = on ? ICON_ON : ICON_OFF; btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on); try { localStorage.setItem("mard-sound", on ? "1" : "0"); } catch (e) {} }
   btn.addEventListener("click", e => { e.stopPropagation(); set(!on); if (on) setTimeout(() => SND.hello(), 30); });
   function where(){                                             // how close she is to the middle of the screen (0 far … 1 centre), and left/right
