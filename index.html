@@ -756,7 +756,7 @@ const blockHTML = (bx, by) => (bx || by) ? ghostBlockHTML(bx, by) : placed.map((
   return `<div class="proj${f.kind === "v" ? " vid" : ""}${EDGE.has(f.kind === "v" ? f.poster : f.tile) ? " edge" : ""}${gh}" data-i="${p.i}" data-fm="${f.fm}" data-k="${k}" data-c="${pr.cats.map(c => c.replace(/ & | /g, "-")).join(" ")}" style="${pos}">
       <h2><span>${(pr.short || pr.name) + (f.label ? " · " + f.label : "")}</span><span class="mono g">${pr.year}</span></h2>
       <div class="cap"><span>${pr.client} · ${pr.cats.join(", ")}</span><span>No. ${pad2(n)}</span></div>
-      <div class="sq">${f.kind === "v" ? `<video data-src="${f.tile}" poster="${f.poster}" muted loop playsinline preload="none"></video>` : `<img draggable="false" src="${f.tile}" alt="${pr.name}">`}</div></div>`;
+      <div class="sq">${f.kind === "v" ? `<video data-src="${f.tile}" poster="${f.poster}" muted loop playsinline preload="none"></video>` : `<img draggable="false" src="${f.tile}" alt="${pr.name}" decoding="async">`}</div></div>`;
 }).join("");
 
 /* =====================================================================
@@ -813,8 +813,9 @@ function syncBlocks(){
   for (const [k, el] of live) if (!need.has(k)){ el.remove(); live.delete(k); }
 }
 let vidT = 0;
+let pageLoaded = false; addEventListener("load", () => setTimeout(() => pageLoaded = true, 800));
 function manageVideos(now){
-  if (now - vidT < 400) return; vidT = now;
+  if (now - vidT < 400 || !pageLoaded) return; vidT = now;   // the moving tiles start only once the pictures are in
   const vids = [...blocksEl.querySelectorAll(".proj.vid video")], cx = innerWidth/2, cy = innerHeight/2, on = [];
   vids.forEach(v => { const r = v.getBoundingClientRect();
     const vis = !overlay && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight && r.width > 70;
@@ -945,7 +946,10 @@ const shade = $("#shade"), srot = shade.querySelector(".srot"), spr = fig.queryS
 const FS = .8;                                                // how big she is on the map
 const MEV = "17";
 const ME = {"walk-side": {"n": 26, "fps": 24, "loop": true}, "walk-down": {"n": 31, "fps": 24, "loop": true}, "walk-up": {"n": 29, "fps": 24, "loop": true}, "wave": {"n": 20, "fps": 12, "loop": false}, "stand": {"n": 24, "fps": 6, "loop": true}, "sit": {"n": 20, "fps": 3, "loop": true}, "lie": {"n": 24, "fps": 3, "loop": true}, "stand-side": {"n": 24, "fps": 6, "loop": true}, "stand-back": {"n": 24, "fps": 6, "loop": true}, "look": {"n": 36, "fps": 8, "loop": true}};
-const MEIMG = Object.keys(ME).map(k => { const im = new Image(); im.src = `assets/me/${k}.webp?v=${MEV}`; im.decode && im.decode().catch(() => {}); return im; });   // load and decode every pose up front, so switching direction never stalls   // load every pose up front
+const ME_FIRST = ["stand", "walk-side", "walk-down", "walk-up", "stand-side", "stand-back"];   // what she needs in the first seconds; the rest waits until the works have loaded
+const meLoad = k => { const im = new Image(); im.src = `assets/me/${k}.webp?v=${MEV}`; im.decode && im.decode().catch(() => {}); return im; };
+const MEIMG = ME_FIRST.filter(k => ME[k]).map(meLoad);
+addEventListener("load", () => setTimeout(() => Object.keys(ME).filter(k => !ME_FIRST.includes(k)).forEach(k => MEIMG.push(meLoad(k))), 1500));
 function pose(name, t, flip){                                  // show frame of a pose; t in seconds since it started
   const a = ME[name]; let f = Math.floor(t*a.fps);
   f = a.loop ? f % a.n : Math.min(a.n - 1, f);
