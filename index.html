@@ -1192,31 +1192,30 @@ const SND = (() => {
     g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(vol*.25, t + .003); g2.gain.exponentialRampToValueAtTime(.0001, t + .035);
     o.connect(g); g.connect(out); o2.connect(g2); g2.connect(out); o.start(t); o2.start(t); o.stop(t + .08); o2.stop(t + .06);
   }
-  function crunch(vol, pan = 0, foot = 0){                      // a step in fresh snow: a quick swell of tiny crackles, filtered soft, with a faint low press
-    if (!on || !ctx) return; const t = ctx.currentTime, sr = ctx.sampleRate, L = Math.floor(sr*(.16 + Math.random()*.05)), b = ctx.createBuffer(1, L, sr), d = b.getChannelData(0);
+  /* footsteps in snow: three soft versions to try (?snow=a, b or c); a = fresh powder, b = soft packed crunch, c = muffled, like film foley */
+  const SNOW = { a:{len:.24, gp:.03, ga:.8, na:.5, sm:.25, ft:"lowpass", f:1100, th:.5}, b:{len:.18, gp:.06, ga:1, na:.35, sm:.35, ft:"bandpass", f:1100, th:.4}, c:{len:.2, gp:.02, ga:.6, na:.6, sm:.15, ft:"lowpass", f:650, th:.8} };
+  let snowK = "a"; try { const q = new URLSearchParams(location.search).get("snow"); if (SNOW[q]) snowK = q; } catch (e) {}
+  function crunch(vol, pan = 0, foot = 0){
+    if (!on || !ctx) return; const S = SNOW[snowK], t = ctx.currentTime, sr = ctx.sampleRate, L = Math.floor(sr*S.len*(.9 + Math.random()*.2)), b = ctx.createBuffer(1, L, sr), d = b.getChannelData(0);
     let lp = 0;
     for (let i = 0; i < L; i++){ const x = i/L, env = Math.pow(Math.sin(Math.PI*Math.min(1, x*1.25)), 1.5)*(1 - x*.4);   // swells in, then lets go
-      const grain = Math.random() < .09 ? (Math.random()*2 - 1)*2.2 : 0;   // the crackles: sparse little clicks
-      lp += ((Math.random()*2 - 1)*.35 + grain - lp)*.55; d[i] = lp*env; }
-    const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), hs = ctx.createBiquadFilter(), g = ctx.createGain();
-    n.buffer = b; n.playbackRate.value = foot ? 1.06 : .95;       // left and right foot sound a touch different
-    bp.type = "bandpass"; bp.frequency.value = 1500 + Math.random()*500; bp.Q.value = .7;
-    hs.type = "highshelf"; hs.frequency.value = 4500; hs.gain.value = -8;   // no hiss on top
-    g.gain.value = vol;
-    n.connect(bp); bp.connect(hs); hs.connect(g);
+      const grain = Math.random() < S.gp ? (Math.random()*2 - 1)*S.ga : 0;   // the little crackles
+      lp += ((Math.random()*2 - 1)*S.na + grain - lp)*S.sm; d[i] = lp*env; }
+    const n = ctx.createBufferSource(), f1 = ctx.createBiquadFilter(), g = ctx.createGain();
+    n.buffer = b; n.playbackRate.value = (foot ? 1.04 : .96)*(.97 + Math.random()*.06);   // left and right foot a touch different
+    f1.type = S.ft; f1.frequency.value = S.f*(.9 + Math.random()*.2); f1.Q.value = .6;
+    g.gain.value = vol*.75;
+    n.connect(f1); f1.connect(g);
     if (pan && ctx.createStereoPanner){ const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out);
     n.start(t);
-    const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(60, t + .1);   // the soft press of the foot
-    og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(vol*.35, t + .02); og.gain.exponentialRampToValueAtTime(.0001, t + .14);
-    o.connect(og); og.connect(out); o.start(t); o.stop(t + .16);
+    const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(55, t + .12);   // the soft press of the foot
+    og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(vol*.3*S.th, t + .025); og.gain.exponentialRampToValueAtTime(.0001, t + .16);
+    o.connect(og); og.connect(out); o.start(t); o.stop(t + .18);
   }
   const SC = [0, 3, 5, 7, 10, 12]; let stepK = 0, said = 0;
   const calm = now => Math.max(.45, 1 - Math.max(0, now/1000 - 60)/500);   // after the first minute, walking slowly softens (to about half by ~9 min)
   return {
-    walk(dist, now){ if (!on) return;                             // a soft line of drops as she walks
-      if (dist < lastStep){ lastStep = dist; return; }
-      const c = calm(now);
-      if (dist - lastStep > 85/c && now - lastT > 170){ lastStep = dist; lastT = now; const w = where(); crunch(.45*w.gain*c, w.pan, stepK++ % 2); } },   // footsteps in snow   // …and the drops come a little further apart   // far away she's barely audible, and grows louder as she comes closer
+    step(now){ if (!on) return; const w = where(); crunch(.45*w.gain*calm(now), w.pan, stepK++ % 2); },   // one footstep, called when her foot lands in the animation
     open(){ drop(300, 700, .35, .22); },                          // one deep drop
     close(){ drop(700, 360, .25, .14); },                         // …and back down
     speak(txt = ""){                                               // she "talks" in droplets: one little drop per syllable, like a voice
@@ -1441,7 +1440,10 @@ function frame(now){
         if (key !== F.dkey){ if (F.dcand !== key){ F.dcand = key; F.dcandT = now; } else if (now - F.dcandT > 90){ F.dkey = key; F.dir = d; if (d === "side") F.left = mx < 0; } }
         else F.dcand = null; }
       { const a = ME[F.dir === "side" ? "walk-side" : F.dir === "down" ? "walk-down" : "walk-up"], cyc = a.n/a.fps;
-        F.wt = (F.wt || 0) + dt*(cyc/.95)*Math.min(1.8, Math.max(.6, spd/SPEED)); }
+        const p0 = ((F.wt || 0)/cyc) % 1;
+        F.wt = (F.wt || 0) + dt*(cyc/.95)*Math.min(1.8, Math.max(.6, spd/SPEED));
+        const p1 = (F.wt/cyc) % 1, HIT = F.dir === "side" ? [.32, .86] : F.dir === "down" ? [.06, .6] : [.02, .48];   // the frames where a foot lands, read off each walk sprite
+        if (HIT.some(h => p0 <= p1 ? p0 < h && h <= p1 : p0 < h || h <= p1)) SND.step(now); }
       pose(F.dir === "side" ? "walk-side" : F.dir === "down" ? "walk-down" : "walk-up", F.wt, F.dir === "side" && !F.left);
       F.idleT0 = now; F.act = null;
     } else {
@@ -1473,7 +1475,6 @@ function frame(now){
   const zoomed = !overlay && introDone && !F.entering && (hello || hint || thought || cam.s >= fitS*1.35);
   const txt = hello ? TOUR[Math.min(TOUR.length - 1, F.tourI)] : hint ? (needOpen && !needWalk && (!needLook || Math.floor(now/5000) % 2) ? (TOUCH ? "Tap a work to open it" : "Click a work to open it") : lookTurn ? (LOOK.swiped ? (TOUCH ? "Pinch to zoom out" : "Pinch to zoom out and see more") : TOUCH ? "Drag or pinch to look around" : "Swipe to move, pinch to zoom out") : TOUCH ? "Tap anywhere to walk me" : "Click anywhere to walk me") : thought || "";
   if (txt && bubble.textContent !== txt){ bubble.textContent = txt; if (txt !== "z z z") SND.speak(txt); }
-  SND.walk(F.dist, now);
   bubble.classList.toggle("think", !!thought);
   const moving = (ptrs.size && (moved > 6 || pinch)) || now - camMoveT < 450;   // while the map is dragged, pinched or scrolled the bubble steps away…
   const hsx = cam.x + F.x*cam.s, hsy = cam.y + (F.y - 126*FS)*cam.s, onScreen = hsx > 0 && hsx < innerWidth && hsy > 0 && hsy < innerHeight;   // …and it never sticks to the screen edge when she's out of view
@@ -1862,6 +1863,37 @@ addEventListener("pointerdown", e => { const h = document.querySelector(".hrow")
 const clock = () => $("#clock").textContent = new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Yerevan",hour:"2-digit",minute:"2-digit"});
 clock(); setInterval(clock, 15000);
 requestAnimationFrame(frame);
+</script>
+<canvas id="snow" aria-hidden="true"></canvas>
+<style>#snow{position:fixed;inset:0;width:100%;height:100%;z-index:25;pointer-events:none;transition:opacity .6s}
+body.focus #snow,body.list #snow{opacity:0}
+@media (prefers-reduced-motion:reduce){ #snow{display:none} }</style>
+<script>
+/* winter: snow falling over the map — soft grey-blue flakes (white would vanish on the white page), three depths, drifting; the near ones move a little with the map */
+(() => {
+  const cv = document.getElementById("snow"), cx = cv.getContext("2d"); if (!cx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let W = 0, H = 0, D = 1, flakes = [], last = performance.now(), pc = null;
+  const make = (y) => { const z = Math.random(), r = 1 + z*z*3;   // z: 0 far … 1 near
+    return { x: Math.random()*W, y: y ?? Math.random()*H, z, r, vy: 14 + z*42 + Math.random()*8, sw: .4 + Math.random()*1.2, ph: Math.random()*6.28, a: .45 + z*.5 }; };
+  function size(){ D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*D; cv.height = H*D; cx.setTransform(D, 0, 0, D, 0, 0);
+    const n = Math.round(Math.min(140, W*H/11000)); while (flakes.length < n) flakes.push(make()); flakes.length = n; }
+  size(); addEventListener("resize", size);
+  function tick(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now;
+    let dx = 0, dy = 0; try { if (typeof cam !== "undefined"){ if (pc){ dx = cam.x - pc.x; dy = cam.y - pc.y; } pc = { x: cam.x, y: cam.y }; } } catch (e) {}
+    if (Math.abs(dx) > 200 || Math.abs(dy) > 200){ dx = 0; dy = 0; }   // big jumps (zoom, intro) don't fling the snow
+    cx.clearRect(0, 0, W, H);
+    if (!document.hidden && !document.body.classList.contains("focus")) for (const f of flakes){
+      f.ph += dt*f.sw; f.y += f.vy*dt + dy*f.z*.35; f.x += Math.sin(f.ph)*f.sw*12*dt + 6*dt + dx*f.z*.35;
+      if (f.y > H + 8){ Object.assign(f, make(-8)); } if (f.y < -10) f.y = H + 6; if (f.x > W + 8) f.x = -8; if (f.x < -10) f.x = W + 8;
+      cx.globalAlpha = f.a; cx.fillStyle = "#aebccb";
+      cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.2832); cx.fill();
+      if (f.z > .7){ cx.globalAlpha = f.a*.25; cx.beginPath(); cx.arc(f.x, f.y, f.r*2, 0, 6.2832); cx.fill(); }   // the nearest flakes get a soft halo
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
