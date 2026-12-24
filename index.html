@@ -527,14 +527,14 @@ const P = [
   role:"Logo and lettering", built:["Hand-drawn logo","Brush sketches","Custom title lettering"],
   media:[], credits:"", link:"https://www.instagram.com/itsthenoosh.band/",
   desc:"The Noosh’s logo, drawn by hand from the start. I wrote the band’s name in Armenian with a brush pen again and again until the letters became one flowing mark, warm and Armenian but their own. The same hand later shaped their title lettering."},
- {slug:"noosh-haralo", name:"The Noosh — Haralo cover", short:"Haralo Cover", client:"The Noosh", year:"2026", cats:["Creative Direction","Photo & Video"], size:260, dark: true,
-  tiles:[MF("noosh-haralo","cover","s","i","Haralo, single cover"), MF("noosh-haralo","spotify","sp","i","Spotify cover")],
-  layout:[["cover"],["spotify"]],
-  canvas:["cover"],
-  rowNotes:{ "spotify": ["Spotify", "From the same shoot: the wide cover for the band’s Spotify page."] },
-  role:"Creative direction of the shoot, and design", built:["Single cover","Studio portrait shoot","Spotify cover"],
+ {slug:"noosh-haralo", name:"The Noosh — Haralo", short:"Haralo", client:"The Noosh", year:"2026", cats:["Creative Direction","Photo & Video"], size:260, dark: true,
+  tiles:[{...MF("noosh-haralo","car","l","v","Haralo, the car session"), ctl: true}, {...MF("noosh-haralo","reel","q916","v","Haralo reel"), ctl: true}, MF("noosh-haralo","cover","s","i","Haralo, single cover"), MF("noosh-haralo","spotify","sp","i","Spotify cover")],
+  layout:[["car"],["reel"],["cover"],["spotify"]],
+  canvas:["car","reel","cover"],
+  rowNotes:{ "car":["The car session","The whole band in one car, playing Haralo live: the full-song video for YouTube."], "reel":["Reel","Shot in the studio from above, one player at a time, for Instagram."], "cover":["Single cover","A studio portrait of their singer."], "spotify": ["Spotify", "From the same shoot: the wide cover for the band’s Spotify page."] },
+  role:"Creative direction and the whole production: filming, lighting, colour grade, edit and design", built:["Car session video","Instagram reel","Single cover","Studio portrait shoot","Spotify cover"],
   media:[], credits:"", link:"https://www.instagram.com/itsthenoosh.band/",
-  desc:"The cover for Haralo, The Noosh’s new single. I creatively directed the studio portrait shoot of their singer, then designed the single cover and the band’s Spotify cover from it."},
+  desc:"Everything for Haralo, a fun folk song from The Noosh’s new album. I made the car session (the full-song video for YouTube) and the reels from start to finish: rental, lighting, filming, colour grade and edit. I also creatively directed the studio portrait shoot of their singer and designed the single cover and the band’s Spotify cover from it."},
  {slug:"arew", name:"arew 2027 — Armenian Renewable Energy Week", short:"arew 2027", client:"ASEA", year:"2026", cats:["Branding"], size:280, dark: true, notesFirst: true,
   tiles:[MF("arew","open","l","v","Opening"), MF("arew","letters","l","v","The wordmark, drawn"), MF("arew","parts","l","v","Four parts"), MF("arew","colour","l","v","Colour"), MF("arew","voice","l","v","Voice"), MF("arew","type","l","v","Typography"), MF("arew","picto","l","v","Pictograms"), MF("arew","apps","l","v","Posters"), MF("arew","post-key","p","i","Key visual"), MF("arew","post-register","p","i","Registration post, Armenian"), MF("arew","post-green","p","i","Announcement post"), MF("arew","post-mint","p","i","Registration post"), MF("arew","post-event","p","i","Event post"), MF("arew","post-aerial","p","i","Post template"), MF("arew","post-sunset","p","i","Announcement post"), MF("arew","post-speaker","p","i","Speaker card")],
   layout:[["open"],["letters"],["parts"],["colour"],["voice"],["type"],["picto"],["apps"],["post-key","post-register","post-green","post-mint","post-event","post-aerial","post-sunset","post-speaker"]],
@@ -1102,7 +1102,7 @@ const FACTS = {
   "the-noosh": "I directed their first photoshoot",
   "noosh-live": "I found this stone hall for them",
   "noosh-reel": "I shot and graded this one myself",
-  "noosh-haralo": "I set up this whole shoot myself",
+  "noosh-haralo": "I filmed and edited this one myself",
   "arew": "energy, not solar panels",
   "noosh-logo": "I drew their logo by hand",
   "tumo-calendar": "every circle is a day",
@@ -1559,7 +1559,9 @@ function heroOf(i, m){
 /* every file fits on one screen: its width is capped by the screen height × its proportion. t.crop / t.w / t.pos trim or shrink a file */
 const fitStyle = t => { const ar = t.crop || RATIO[t.r].join("/"), [a, b] = ar.split("/").map(Number);
   return `aspect-ratio:${ar};width:${t.w ? `min(${t.w}, calc((100vh - 150px)*${(a/b).toFixed(4)}))` : `min(100%, calc((100vh - 150px)*${(a/b).toFixed(4)}))`};margin-inline:auto;object-fit:cover;${t.pos ? `object-position:${t.pos};` : ""}`; };
-const fullItem = (t, name, m) => t.kind === "v"
+const fullItem = (t, name, m) => t.ctl   /* a film with its sound: plays only when pressed */
+  ? `<video class="ctl" data-fm="${m}" src="${t.full}" poster="${t.poster}" controls playsinline preload="none" style="${fitStyle(t)}"></video>`
+  : t.kind === "v"
   ? `<video data-fm="${m}" data-src="${t.tile || t.full}"${t.tile && t.tile !== t.full ? ` data-full="${t.full}"` : ""} poster="${t.poster}" muted loop playsinline preload="none" style="${fitStyle(t)}"></video>`
   : t.tile && t.tile !== t.full
     ? `<img data-fm="${m}" src="${t.tile}" data-full="${t.full}" alt="${name}: ${t.label}" style="${fitStyle(t)}" decoding="async">`
