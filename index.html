@@ -100,7 +100,7 @@ a:hover,button:hover{color:var(--g1)}
 /* filters: only the chosen kind of work stays bright */
 .proj{transition:opacity .5s var(--quint)}
 body[data-f] .proj{opacity:.1;pointer-events:none}
-body[data-f="Branding"] .proj[data-c~="Branding"],body[data-f="Illustration"] .proj[data-c~="Illustration"],body[data-f="Creative-Direction"] .proj[data-c~="Creative-Direction"],body[data-f="Event-Design"] .proj[data-c~="Event-Design"],body[data-f="Photo-Video"] .proj[data-c~="Photo-Video"]{opacity:1;pointer-events:auto}
+body[data-f="Branding"] .proj[data-c~="Branding"],body[data-f="Illustration"] .proj[data-c~="Illustration"],body[data-f="Posters-Covers"] .proj[data-c~="Posters-Covers"],body[data-f="Photo-Video"] .proj[data-c~="Photo-Video"]{opacity:1;pointer-events:auto}
 body[data-f] .proj.ghost{opacity:.18!important} .proj.ghost{pointer-events:none!important}
 .chips{display:inline-flex;gap:10px} .chips button{color:var(--g1)} .chips button.on{color:var(--fg)}
 /* hover: the cursor becomes a small red circle with an arrow */
@@ -366,12 +366,12 @@ form.contact .note{min-height:1.2em;font-size:13px}
 
 <header>
   <div class="reveal"><button data-home>Lilit Mardanian</button><br><span class="g">mard studio</span></div>
-  <div class="reveal hide-m">Graphic designer &amp; art director<br><span class="g">Yerevan, Armenia</span></div>
+  <div class="reveal hide-m">Art director &amp; designer<br><span class="g">Yerevan, Armenia</span></div>
   <div class="reveal hide-m"></div>
   <div class="reveal hide-m"></div>
   <div class="reveal hide-m"></div>
   <div class="reveal r"><button data-open="about">About</button>&nbsp;&nbsp;&nbsp;&nbsp;<button data-open="contact">Contact</button></div>
-  <div class="reveal hrow"><button class="fbtn" type="button" aria-expanded="false">All <i>▾</i></button><span class="chips"><button data-f="" class="on">All</button><button data-f="Branding">Branding</button><button data-f="Illustration">Illustration</button><button data-f="Creative-Direction">Creative Direction</button><button data-f="Event-Design">Event Design</button><button data-f="Photo-Video">Photo &amp; Video</button></span>
+  <div class="reveal hrow"><button class="fbtn" type="button" aria-expanded="false">All <i>▾</i></button><span class="chips"><button data-f="" class="on">All</button><button data-f="Branding">Branding</button><button data-f="Posters-Covers">Posters &amp; Covers</button><button data-f="Illustration">Illustration</button><button data-f="Photo-Video">Photo &amp; Video</button></span>
     <span class="rt"><button id="snd" type="button" aria-pressed="false" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><span style="display:none"><button id="zOut">−</button><span id="zoom">100%</span><button id="zIn">+</button></span><button id="zFit">Fit</button><span class="seg"><button data-map class="on">Map</button><button data-list>List</button></span></span></div>
 </header>
 
@@ -430,7 +430,7 @@ const CASE = {"pati-henqy": {"brief": "Kitchen Recordings and Kitchen Lab’s el
    PROJECTS (images from "05 Website", resized into ./assets)
    ===================================================================== */
 const P = [
- {slug:"pati-henqy", name:"Pati Henqy Ep. 6", client:"Kitchen Lab", year:"2026", cats:["Event Design","Branding"], size:320, short:"Pati Henqy",
+ {slug:"pati-henqy", name:"Pati Henqy Ep. 6", client:"Kitchen Lab", year:"2026", cats:["Posters & Covers","Branding"], size:320, short:"Pati Henqy",
   tiles:[MF("pati-henqy","hero","p","v","Motion poster"), MF("pati-henqy","night","l","i","On the night"), MF("pati-henqy","goshacobs","p","v","Goshacobs"),
          MF("pati-henqy","ruben","p","v","Ruben Karapetyan"), MF("pati-henqy","dale","p","v","Dale"), MF("pati-henqy","supacooks","p","v","Supacooks"),
          MF("pati-henqy","process","l","i","Countdown"), { ...MF("pati-henqy","ticket","s","i","Ticket"), w: "58%" }],
@@ -440,7 +440,7 @@ const P = [
   role:"Full event identity", built:["Event identity","Poster","DJ cards","Tickets","Wristbands","Badges","VIP packaging","3D loop (Blender)"],
   media:[{video:"assets/pati-henqy/dale.mp4", poster:"assets/pati-henqy/dale-poster.jpg"}, ...gal("pati-henqy",5)], link:"https://www.instagram.com/p/DW64iiliCCq/",
   desc:"Kitchen Recordings and Kitchen Lab’s electronic music event at Hayfilm Studio. One concrete 3D texture system carried across everything a guest touches, from the poster to the wristband to the VIP box, plus a Blender animation loop for social."},
- {slug:"arevot", name:"AREVOT [white]", client:"Kitchen Lab", year:"2026", cats:["Event Design","Creative Direction","Illustration"], size:300, short:"AREVOT",
+ {slug:"arevot", name:"AREVOT [white]", client:"Kitchen Lab", year:"2026", cats:["Posters & Covers","Illustration"], size:300, short:"AREVOT",
   tiles:[MF("arevot","hero","p","v","Motion poster"), MF("arevot","cover-fb","fb","i","Event cover"), MF("arevot","arax","p","i","Arax lemonade"),
          ...ARTISTS.flatMap(([id,n]) => [MF("arevot",id+"-card","p","i",n), MF("arevot",id,"p","v",n+" (motion)")]),
          MF("arevot","night-crowd","ph","i","On the night"), MF("arevot","night-sunset","ph","i","Sunset at Jellyfish"), MF("arevot","night-djs","ph","i","Behind the decks"), MF("arevot","night-dj","ph","i","Behind the decks")],
@@ -452,11 +452,11 @@ const P = [
   role:"Art direction, concept to final", built:["Visual direction","Illustration","Typography","Poster","Lineup lockup","Social"],
   media:gal("arevot",3), link:"https://www.instagram.com/p/DbBYayuiFM1/",
   desc:"A summer sunset event at Jellyfish Yerevan. I owned the creative vision from concept to final execution: a warm retro palette, a gridded sun, reclining figures and palms, and a bold condensed AREVOT paired with a fluid script.\n\nEvery decision (colour, illustration, type, composition) served one mood, so the poster works as promotion and as the identity of the event itself."},
- {slug:"gaiff", name:"Golden Apricot IFF", client:"GAIFF", year:"2022–24", cats:["Event Design"], size:300, done: true,
+ {slug:"gaiff", name:"Golden Apricot IFF", client:"GAIFF", year:"2022–24", cats:["Posters & Covers"], size:300, done: true,
   role:"Associate designer, production design, 3 festival editions", built:["Print files","Badges","T-shirts & merch","Instagram posts for the films","Format adaptations"],
   media:gal("gaiff",3), credits:"Festival artwork by the artist of each year", link:"https://www.instagram.com/goldenapricotiff/",
   desc:"Three editions as production designer for Armenia’s biggest film festival: taking each year’s artwork and making it work on print, badges, merch and social."},
- {slug:"artbox-hub", name:"Artbox Hub", client:"Creative Armenia", year:"2023", cats:["Event Design","Branding","Illustration"], size:280,
+ {slug:"artbox-hub", name:"Artbox Hub", client:"Creative Armenia", year:"2023", cats:["Illustration","Branding"], size:280,
   tiles:[MF("artbox-hub","meet","ab","i","Booklet cover"), MF("artbox-hub","s24","nl","i","Booklet spread"), MF("artbox-hub","s23","nl","i","Booklet spread"), MF("artbox-hub","s22","nl","i","Booklet spread"), MF("artbox-hub","s21","nl","i","Booklet spread"), MF("artbox-hub","s20","nl","i","Booklet spread"), MF("artbox-hub","s18","nl","i","Booklet spread"), MF("artbox-hub","about","nl","i","About Artbox Hub"), MF("artbox-hub","week","nl","i","Programme page"), MF("artbox-hub","kitchen","ab","i","Social post, Kitchen Lab")],
   layout:[["meet"],["about","week"],["s18","s20"],["s21","s22"],["s23","s24"],["kitchen"]],
   canvas:["meet","s23","kitchen","s20"],
@@ -466,7 +466,7 @@ const P = [
   role:"Visual system & campaign", built:["Visual system","Isometric illustrations","20-page booklet","Social campaign"],
   media:[], link:"https://www.artbox.am/en/story/artbox-welcomes-15-cultural-institutions",
   desc:"Artbox Hub is Creative Armenia’s acceleration programme for cultural institutions. I turned every participant into an isometric building and carried them through a booklet and a social campaign."},
- {slug:"mesrop-sarkisian", name:"Mesrop Sarkisian", client:"State Philharmonic", year:"2025", cats:["Event Design"], size:260, dark: true,
+ {slug:"mesrop-sarkisian", name:"Mesrop Sarkisian", client:"State Philharmonic", year:"2025", cats:["Posters & Covers"], size:260, dark: true,
   tiles:[MF("mesrop-sarkisian","poster","p","i","Poster"), MF("mesrop-sarkisian","banner","l","i","Wide format"), MF("mesrop-sarkisian","street","nl","i","On the building, and the ticket")],
   layout:[["poster"],["banner"],["street"]],
   canvas:["poster","banner"],
@@ -474,14 +474,14 @@ const P = [
   role:"Concert poster", built:["Poster","Typography","Wide format","Ticket","Social"],
   media:[], link:"https://www.instagram.com/p/DMF4GStoPtf/",
   desc:"An improvisation evening at the Arno Babajanyan Concert Hall, made inside the State Philharmonic system. Black and white: the portrait anchors the page while the type fragments around it, borrowing from Japanese minimalism."},
- {slug:"east-west-residency", name:"East-West Residency", client:"Creative Armenia", year:"2023", cats:["Event Design"], size:260,
+ {slug:"east-west-residency", name:"East-West Residency", client:"Creative Armenia", year:"2023", cats:["Posters & Covers"], size:260,
   tiles:[MF("east-west-residency","group","ab","i","2023 residents announcement"), MF("east-west-residency","vahan","p","i","Vahan Stepanyan, photographer"), MF("east-west-residency","shamiram","p","i","Shamiram Khachatryan, comics artist"), MF("east-west-residency","narek","p","i","Narek Barseghyan, visual artist")],
   layout:[["group"],["vahan","shamiram","narek"]],
   canvas:["group","shamiram"],
   role:"Campaign design", built:["Announcement visual","Portrait cards"],
   media:[], link:"https://www.instagram.com/p/Cw4y7VYOqK7/",
   desc:"For Creative Armenia’s East-West residency: the visual announcing the 2023 residents, plus a portrait card for each artist."},
- {slug:"state-philharmonic", name:"State Philharmonic", client:"Rebrand", year:"2025", cats:["Branding"], size:300, dark: true,
+ {slug:"state-philharmonic", name:"State Philharmonic", client:"Rebrand", year:"2025", cats:["Branding","Posters & Covers"], size:300, dark: true,
   tiles:[MF("state-philharmonic","tote","p","i","Tote bag"), MF("state-philharmonic","hall","ph","i","Arno Babajanyan Concert Hall"), MF("state-philharmonic","logo","l","i","The mark"), MF("state-philharmonic","element","l","i","Visual element"), MF("state-philharmonic","colours","l","i","Colour hierarchy"), MF("state-philharmonic","sonata","l","i","Concert poster, Sonata Facile"), MF("state-philharmonic","mesrop","p","i","Concert poster, A Night of Improvisation"), MF("state-philharmonic","door","q916","i","At the entrance"), MF("state-philharmonic","cups","ph","i","Cups"), MF("state-philharmonic","app","ph","i","App icon"), MF("state-philharmonic","folder","f43","i","Folder and business card"), MF("state-philharmonic","letter","f43","i","Letterhead"), MF("state-philharmonic","shirt","l","i","Shirt, back"), MF("state-philharmonic","badges","l","i","Staff badges"), MF("state-philharmonic","notebook","l","i","Notebook")],
   layout:[["tote"],["hall"],["logo"],["element"],["colours"],["sonata"],["mesrop"],["door"],["cups","app"],["folder","letter"],["shirt","badges"],["notebook"]],
   canvas:["tote","sonata","folder","shirt"],
@@ -492,7 +492,7 @@ const P = [
   role:"Visual identity system & brand guidelines", built:["Identity system","Visual element","Colour palette","Typography","Concert posters","Signage","Stationery","Merch","Badges","App icon","Brand guidelines"],
   media:[], link:"https://www.instagram.com/philharmonia_armenia",
   desc:"A full rebrand for the Armenian State Philharmonia, one of the country’s oldest cultural institutions, founded in 1930. The system grows from the building’s historic façade columns and runs through posters, signage, merch, stationery and guidelines."},
- {slug:"the-noosh", name:"The Noosh — First photoshoot", short:"The Noosh Photoshoot", client:"The Noosh", year:"2024", cats:["Creative Direction","Photo & Video"], size:280, dark: true,
+ {slug:"the-noosh", name:"The Noosh — First photoshoot", short:"The Noosh Photoshoot", client:"The Noosh", year:"2024", cats:["Photo & Video"], size:280, dark: true,
   tiles:[MF("the-noosh","ph-up","q1","i","First photoshoot"), MF("the-noosh","ph-laugh","q2","i","First photoshoot"), MF("the-noosh","ph-guitar","q3","i","First photoshoot"), MF("the-noosh","ph-tall","q4","i","First photoshoot"), MF("the-noosh","ph-stripes","q4","i","First photoshoot"), MF("the-noosh","ph-floor","q5","i","First photoshoot"), MF("the-noosh","ph-row","q6","i","First photoshoot"), MF("the-noosh","ph-top","q3","i","First photoshoot"), MF("the-noosh","ph-drum","q7","i","First photoshoot"), MF("the-noosh","ph-dark","q8","i","First photoshoot")],
   layout:[["ph-up"],["ph-laugh","ph-guitar"],["ph-tall","ph-stripes"],["ph-floor"],["ph-row"],["ph-top","ph-drum"],["ph-dark"]],
   canvas:["ph-up","ph-stripes","ph-laugh"],
@@ -500,7 +500,7 @@ const P = [
   role:"Creative director", built:["Concept and direction","Location and styling","Shot list"],
   media:[], credits:"Photography: Karine Karakhanyan Photography", link:"https://www.instagram.com/itsthenoosh.band/",
   desc:"The Noosh's first ever photoshoot, which I directed as their creative director. The task was a look that is warm and Armenian, but unmistakably their own: a lived-in Yerevan room, the band and their instruments, a little nostalgic, like the music."},
- {slug:"noosh-live", name:"The Noosh — Live session", short:"The Noosh Live", client:"The Noosh", year:"2025", cats:["Creative Direction","Photo & Video"], size:280, dark: true,
+ {slug:"noosh-live", name:"The Noosh — Live session", short:"The Noosh Live", client:"The Noosh", year:"2025", cats:["Photo & Video","Posters & Covers"], size:280, dark: true,
   tiles:[MF("the-noosh","session","l","i","Live session, youtube cover"), MF("the-noosh","poster","s","i","Live session, album cover"), MF("the-noosh","live-1","q3","i","Live session, on film"), MF("the-noosh","live-2","q10","i","Live session, on film"), MF("the-noosh","live-4","q10","i","Live session, on film"), MF("the-noosh","live-3","q3","i","Live session, on film"), MF("the-noosh","live-5","q10","i","Live session, on film"), MF("the-noosh","live-6","q3","i","Live session, on film"), MF("the-noosh","live-7","q3","i","Live session, on film")],
   layout:[["session"],["poster"],["live-1"],["live-2","live-4","live-5"],["live-3"],["live-6","live-7"]],
   canvas:["session","poster","live-1"],
@@ -527,7 +527,7 @@ const P = [
   role:"Logo and lettering", built:["Hand-drawn logo","Brush sketches","Custom title lettering"],
   media:[], credits:"", link:"https://www.instagram.com/itsthenoosh.band/",
   desc:"The Noosh’s logo, drawn by hand from the start. I wrote the band’s name in Armenian with a brush pen again and again until the letters became one flowing mark, warm and Armenian but their own. The same hand later shaped their title lettering."},
- {slug:"noosh-haralo", name:"The Noosh — Haralo", short:"Haralo", client:"The Noosh", year:"2026", cats:["Creative Direction","Photo & Video"], size:260, dark: true,
+ {slug:"noosh-haralo", name:"The Noosh — Haralo", short:"Haralo", client:"The Noosh", year:"2026", cats:["Photo & Video","Posters & Covers"], size:260, dark: true,
   tiles:[{...MF("noosh-haralo","car","l","v","Haralo, the car session"), ctl: true}, {...MF("noosh-haralo","reel","q916","v","Haralo reel"), ctl: true}, MF("noosh-haralo","cover","s","i","Haralo, single cover"), MF("noosh-haralo","spotify","sp","i","Spotify cover")],
   layout:[["car"],["reel"],["cover"],["spotify"]],
   canvas:["car","reel","cover"],
@@ -579,7 +579,7 @@ const P = [
 const CONTACT_SIZE = 220;
 
 const SLOTS = {
-  "Event Design":[
+  "Posters & Covers":[
     {t:"Event photo", r:"3 / 2", d:"The space on the night: your visuals in use. Entrance, stage screen, crowd holding the wristband.", s:"JPG · 3:2 · 2400px wide"},
     {t:"Video", r:"16 / 9", d:"10–20 second loop: aftermovie clip, stage screen loop or motion poster.", s:"MP4 · 16:9 · muted loop · under 8 MB"},
   ],
@@ -1787,7 +1787,7 @@ function openText(label, html){
 }
 const openAbout = () => openText("About", st => `
   ${st(`<h1 class="v-title">Lilit Mardanian</h1>`)}
-  ${st(`<div class="facts"><span style="grid-column:span 2">Role<b>Graphic designer &amp; art director</b></span><span style="grid-column:span 2">Based<b>Yerevan, Armenia</b></span></div>`)}
+  ${st(`<div class="facts"><span style="grid-column:span 2">Role<b>Art director &amp; designer</b></span><span style="grid-column:span 2">Based<b>Yerevan, Armenia</b></span></div>`)}
   ${st(`<div class="row2"><span>Hi</span><div class="prose"><p>MARD (ՄԱՐԴ) is Armenian for human, and the root of my surname. It’s a one-person studio built to hold several disciplines at once (identity, illustration, print, events) instead of splitting them across freelance roles.</p><p>I don’t decorate events. I build them: from the first idea to the last wristband.</p></div></div>`)}
   ${st(`<div class="row2"><span>How I build a visual world</span><ol class="steps"><li><div><b>The idea</b>One feeling everything is built around: a night, an album, a brand.</div></li><li><div><b>The system</b>Logo, type, colour, illustration: the language it speaks.</div></li><li><div><b>Everything people touch</b>Posters, covers, packaging, merch, tickets, social.</div></li><li><div><b>Out in the world</b>Stage screens, motion, signage, the space itself.</div></li></ol></div>`)}
   ${st(`<div class="row2"><span>Services</span><div>Visual identity<br>Illustration<br>Album &amp; music artwork<br>Event identity<br>Creative direction<br>Campaign concepts<br>Print design<br>Design consultation</div></div>`)}
@@ -1825,7 +1825,7 @@ async function sendForm(e){
 /* Index */
 const thumbOf = p => CV[P.indexOf(p)][0].poster;   // light copy
 const rows = list => list.map(p => `<button class="row" data-i="${P.indexOf(p)}"><span class="g">${pad2(P.indexOf(p)+1)}</span><span class="th"><img loading="lazy" src="${thumbOf(p)}" alt=""></span><span>${p.name}</span><span>${p.client}</span><span>${p.cats.join(", ")}</span><span>${p.year}</span></button>`).join("");
-$("#listRows").innerHTML = `<h2>Event design</h2>${rows(P.filter(p=>p.cats[0]==="Event Design"))}<h2>Branding, illustration &amp; direction</h2>${rows(P.filter(p=>p.cats[0]!=="Event Design"))}`;
+$("#listRows").innerHTML = ["Branding","Posters & Covers","Illustration","Photo & Video"].map(c => `<h2>${c.replace("&","&amp;")}</h2>${rows(P.filter(p => p.cats[0] === c))}`).join("");
 $("#listRows").addEventListener("click", e => { const r = e.target.closest(".row"); if(!r) return; const i = +r.dataset.i; closeList(); const el = document.querySelector(`.proj[data-i="${i}"]`); openProject(i, el); });
 const setSeg = list => document.querySelectorAll(".seg").forEach(g => { g.querySelector("[data-map]").classList.toggle("on", !list); g.querySelector("[data-list]").classList.toggle("on", list); });
 function openList(){ SND.tick(); closeView(); $("#list").classList.add("open"); overlay = true; setSeg(true); }
