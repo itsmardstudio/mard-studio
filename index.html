@@ -972,7 +972,7 @@ function pose(name, t, flip){                                  // show frame of 
   const a = ME[name]; let f = Math.floor(t*a.fps);
   f = a.loop ? f % a.n : Math.min(a.n - 1, f);
   const fl = flip ? -1 : 1;
-  if (F.anim !== name){ spr.style.backgroundImage = `url(assets/me/${name}.webp?v=${MEV})`; spr.style.backgroundSize = `${a.n*100}% 100%`; F.anim = name; fig.dataset.anim = name; }
+  if (F.anim !== name){ spr.style.backgroundImage = `url(assets/me/${name}.webp?v=${MEV})`; spr.style.backgroundSize = `${a.n*100}% 100%`; F.anim = name; fig.dataset.anim = name; F.frame = -1; }   // a new sheet has a different frame count: always re-place it, or it shows half of two frames
   if (F.frame !== f){ spr.style.backgroundPosition = `${a.n > 1 ? (f/(a.n - 1)*100).toFixed(3) : 0}% 0`; F.frame = f; }
   if (F.flip !== fl){ spr.style.transform = fl < 0 ? "scaleX(-1)" : ""; F.flip = fl; }
   return f >= a.n - 1;
