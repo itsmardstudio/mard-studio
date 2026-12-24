@@ -207,7 +207,8 @@ header,footer,#fig,#traces{transition:opacity .5s var(--quint)}
 .prose p+p{margin-top:10px}
 .media{display:grid;gap:8px;margin-top:18px}
 .media img,.media video,.media iframe{display:block;width:100%;background:var(--g3);border:0}
-.media .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start} .media .pair.tri{grid-template-columns:repeat(3,minmax(0,1fr))}
+.media .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start} .media .pair.tri{grid-template-columns:repeat(3,minmax(0,1fr))} .media .pair.many{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}   /* a whole set in one line */
+@media (max-width:760px){ .media .pair.many{grid-template-columns:repeat(4,minmax(0,1fr))} }
 .slot{position:relative;border:1px dashed var(--g2);display:grid;place-items:center;text-align:center;padding:24px;color:var(--g1)}
 .slot b{display:block;color:var(--fg);font-weight:500;font-size:14px;margin-bottom:6px}
 .slot .tag{position:absolute;top:10px;left:10px;border:1px solid var(--g2);padding:2px 8px;border-radius:20px}
@@ -534,11 +535,11 @@ const P = [
   role:"Creative direction of the shoot, and design", built:["Single cover","Studio portrait shoot","Spotify cover"],
   media:[], credits:"", link:"https://www.instagram.com/itsthenoosh.band/",
   desc:"The cover for Haralo, The Noosh’s new single. I creatively directed the studio portrait shoot of their singer, then designed the single cover and the band’s Spotify cover from it."},
- {slug:"arew", name:"arew 2027 — Armenian Renewable Energy Week", short:"arew 2027", client:"ASEA", year:"2026", cats:["Branding"], size:280, dark: true,
-  tiles:[MF("arew","film","l","v","Brand film"), MF("arew","post-key","p","i","Key visual"), MF("arew","post-register","p","i","Registration post, Armenian"), MF("arew","post-green","p","i","Announcement post"), MF("arew","post-mint","p","i","Registration post"), MF("arew","post-event","p","i","Event post"), MF("arew","post-aerial","p","i","Post template"), MF("arew","post-sunset","p","i","Announcement post"), MF("arew","post-speaker","p","i","Speaker card")],
-  layout:[["film"],["post-key"],["post-register","post-mint"],["post-green","post-sunset"],["post-event","post-aerial"],["post-speaker"]],
-  canvas:["film","post-register","post-sunset"],
-  rowNotes:{ "post-register": ["One sun, four parts", "Rays leave the top-right corner of every layout, the same way they leave the logo: summit, expo, education hub and side events, collecting into one sun."] },
+ {slug:"arew", name:"arew 2027 — Armenian Renewable Energy Week", short:"arew 2027", client:"ASEA", year:"2026", cats:["Branding"], size:280, dark: true, notesFirst: true,
+  tiles:[MF("arew","open","l","v","Opening"), MF("arew","letters","l","v","The wordmark, drawn"), MF("arew","parts","l","v","Four parts"), MF("arew","colour","l","v","Colour"), MF("arew","voice","l","v","Voice"), MF("arew","type","l","v","Typography"), MF("arew","picto","l","v","Pictograms"), MF("arew","apps","l","v","Posters"), MF("arew","post-key","p","i","Key visual"), MF("arew","post-register","p","i","Registration post, Armenian"), MF("arew","post-green","p","i","Announcement post"), MF("arew","post-mint","p","i","Registration post"), MF("arew","post-event","p","i","Event post"), MF("arew","post-aerial","p","i","Post template"), MF("arew","post-sunset","p","i","Announcement post"), MF("arew","post-speaker","p","i","Speaker card")],
+  layout:[["open"],["letters"],["parts"],["colour"],["voice"],["type"],["picto"],["apps"],["post-key","post-register","post-green","post-mint","post-event","post-aerial","post-sunset","post-speaker"]],
+  canvas:["open","post-register","post-sunset"],
+  rowNotes:{ "open": ["Opening", "The rays leave the top-right corner and settle into the logo, the same corner the logo’s own rays start from."], "letters": ["The wordmark, drawn", "The letters are built point by point on a grid, then the four rays join from the corner."], "parts": ["Four parts", "Summit, expo, education hub and side events: one logo, a colour for each part."], "colour": ["Colour", "Night, deep green, sun, lime, mint, cream and paper."], "voice": ["Voice", "Short lines that say what the week is for."], "type": ["Typography", "Urbanist, in four weights."], "picto": ["Pictograms", "A set of event icons drawn on the same line as the logo."], "apps": ["Posters", "The system on print."], "post-key": ["Social media", "Templates for announcements, registration, speakers and the event days."] },
   role:"Brand identity: graphic system, motion and applications", built:["Graphic system","Colour palette","Logo animation","Social media templates","Speaker cards","Brand book"],
   media:[], credits:"Logo design: my colleague · Graphic system, motion, applications and brand book: Lilit Mardanian", link:"",
   desc:"Identity for arew, ASEA’s yearly week gathering Armenia’s renewable energy sector (4–6 March 2027, Yerevan). The brief was energy and community, not solar panels: four parts of the event collecting into one sun. My colleague drew the logo; I built everything around it: the colour system, the rays, the motion, the social templates and the brand book."},
@@ -1552,7 +1553,9 @@ function projectHTML(i){
     rows = p.layout.map(row => { const its = row.map(id => byId[id]);
       const html = its.map(t => fullItem(t, p.name, mi(t)));
       const note = row.map(id => (p.rowNotes || {})[id]).filter(Boolean).map(([k, h]) => `<div class="txt">${k ? `<span class="k mono">${k}</span>` : ""}<p>${h}</p></div>`).join("");
-      return (html.length > 1 ? `<div class="pair${html.length > 2 ? " tri" : ""}">${html.join("")}</div>` : html[0]) + `<div class="cap2 mono">${its.map(t => t.label).join(" · ")}</div>` + note; });
+      const titled = row.some(id => (p.rowNotes || {})[id] && (p.rowNotes[id][0] || "") === byId[id].label);   // the note already names it: no repeated caption
+      const body = (html.length > 1 ? `<div class="pair${html.length > 3 ? " many" : html.length > 2 ? " tri" : ""}" style="--n:${html.length}">${html.join("")}</div>` : html[0]) + (titled ? "" : `<div class="cap2 mono">${its.map(t => t.label).join(" · ")}</div>`);
+      return p.notesFirst ? note + body : body + note; });   // brand-book style: each section's title comes before it
   } else rows = [`<img data-fm="c" src="${A(p.slug,"cover")}" alt="${p.name}">`, ...p.media.map(g => mediaItem(g, p.name))];
   // short texts between the images: the story, what was made, credits (and any notes added per project)
   const paras = p.desc.split("\n\n"), cs = CASE[p.slug];
